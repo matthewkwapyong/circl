@@ -1,26 +1,261 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:is(.dark *));
+
+/* ===============================
+   DESIGN TOKENS (Tailwind v4)
+   =============================== */
+
+@theme {
+  /* Base colors */
+  --color-background: hsl(36 44% 96%);
+  --color-foreground: hsl(0 0% 18%);
+
+  --color-card: hsl(33 40% 94%);
+  --color-card-foreground: hsl(0 0% 18%);
+
+  --color-popover: hsl(36 44% 96%);
+  --color-popover-foreground: hsl(0 0% 18%);
+
+  --color-primary: hsl(0 0% 18%);
+  --color-primary-foreground: hsl(36 44% 96%);
+
+  --color-secondary: hsl(25 30% 70%);
+  --color-secondary-foreground: hsl(0 0% 18%);
+
+  --color-muted: hsl(33 30% 88%);
+  --color-muted-foreground: hsl(0 0% 40%);
+
+  --color-accent: hsl(140 20% 50%);
+  --color-accent-foreground: hsl(36 44% 96%);
+
+  --color-destructive: hsl(0 84% 60%);
+  --color-destructive-foreground: hsl(36 44% 96%);
+
+  --color-border: hsl(33 25% 85%);
+  --color-input: hsl(33 25% 85%);
+  --color-ring: hsl(0 0% 18%);
+
+  --radius: 0.5rem;
+  --radius-xl: 1rem;
+
+  /* Tags */
+  --color-tag-financing: hsl(210 50% 75%);
+  --color-tag-lifestyle: hsl(140 20% 70%);
+  --color-tag-community: hsl(25 35% 60%);
+  --color-tag-wellness: hsl(280 30% 75%);
+  --color-tag-travel: hsl(195 50% 70%);
+  --color-tag-creativity: hsl(330 40% 75%);
+  --color-tag-growth: hsl(50 45% 70%);
+
+  /* Polish */
+  --color-cream: hsl(40 40% 90%);
+  --color-cream-foreground: hsl(0 0% 18%);
+  --color-surface-elevated: hsl(36 44% 98%);
+  --color-shadow-soft: hsl(0 0% 18%);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ===============================
+   DARK MODE
+   =============================== */
+
+.dark {
+  --color-background: #1A1A1A;
+  --color-foreground: #F9F3E9;
+
+  --color-card: #222222;
+  --color-card-foreground: #F9F3E9;
+
+  --color-popover: #1A1A1A;
+  --color-popover-foreground: #F9F3E9;
+
+  --color-primary: #F9F3E9;
+  --color-primary-foreground: #1A1A1A;
+
+  --color-secondary: #BBA38E;
+  --color-secondary-foreground: #1A1A1A;
+
+  --color-muted: #2A2A2A;
+  --color-muted-foreground: #8A8A8A;
+
+  --color-accent: #5C8A6B;
+  --color-accent-foreground: #F9F3E9;
+
+  --color-destructive: hsl(0 62% 50%);
+  --color-destructive-foreground: #F9F3E9;
+
+  --color-border: #333333;
+  --color-input: #333333;
+  --color-ring: #F9F3E9;
+
+  /* Dark tags */
+  --color-tag-financing: hsl(210 40% 45%);
+  --color-tag-lifestyle: hsl(140 20% 40%);
+  --color-tag-community: hsl(25 30% 40%);
+  --color-tag-wellness: hsl(280 25% 45%);
+  --color-tag-travel: hsl(195 40% 45%);
+  --color-tag-creativity: hsl(330 35% 45%);
+  --color-tag-growth: hsl(50 40% 45%);
+
+  --color-cream: hsl(40 20% 25%);
+  --color-cream-foreground: #F9F3E9;
+  --color-surface-elevated: #2A2A2A;
+
+  --sidebar: var(--color-background);
+  --sidebar-foreground: var(--color-foreground);
+  --sidebar-primary: #F9F3E9;
+  --sidebar-primary-foreground: #1A1A1A;
+  --sidebar-accent: #2A2A2A;
+  --sidebar-accent-foreground: #F9F3E9;
+  --sidebar-border: #333333;
+  --sidebar-ring: #F9F3E9;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ===============================
+   BASE STYLES (plain CSS)
+   =============================== */
+
+* {
+  /*border-color: var(--color-border);*/
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  /*font-family: Newsreader;
+  -webkit-font-smoothing: antialiased;*/
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  /*font-family: ui-serif, Georgia;*/
+  letter-spacing: -0.02em;
+}
+
+/* ===============================
+   UTILITIES (pure CSS, v4-safe)
+   =============================== */
+
+.card-hover {
+  transition: all 0.5s;
+  box-shadow: 0 4px 20px -4px hsl(0 0% 0% / 0.1);
+}
+
+.card-hover:hover {
+  transform: scale(1.02);
+  box-shadow: 0 20px 40px -10px hsl(0 0% 0% / 0.15);
+}
+
+.pill-nav {
+  border-radius: 9999px;
+  background: var(--color-surface-elevated);
+  backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in oklab, var(--color-border) 50%, transparent);
+}
+
+.floating-button {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-cream) 90%, transparent);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.floating-button:hover {
+  transform: scale(1.1);
+  background: var(--color-cream);
+}
+
+/* ===============================
+   TAGS
+   =============================== */
+
+.tag-financing {
+  background: var(--color-tag-financing);
+}
+
+.tag-lifestyle {
+  background: var(--color-tag-lifestyle);
+}
+
+.tag-community {
+  background: var(--color-tag-community);
+}
+
+.tag-wellness {
+  background: var(--color-tag-wellness);
+}
+
+.tag-travel {
+  background: var(--color-tag-travel);
+}
+
+.tag-creativity {
+  background: var(--color-tag-creativity);
+}
+
+.tag-growth {
+  background: var(--color-tag-growth);
+}
+
+:root {
+  --sidebar: var(--color-background);
+  --sidebar-foreground: var(--color-foreground);
+  --sidebar-primary: #777777;
+  --sidebar-primary-foreground: hsl(0 0% 98%);
+  --sidebar-accent: hsl(240 4.8% 95.9%);
+  --sidebar-accent-foreground: hsl(240 5.9% 10%);
+  --sidebar-border: hsl(220 13% 91%);
+  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+}
+
+@theme inline {
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 0px;
+}
+
+::-webkit-scrollbar:hover {
+  width: 100px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 5px rgba(47, 47, 47, 0.654);
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: rgb(161 161 161);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+
+/* Handle on hover */
+::-webkit-scrollbar:hover {
+  background: #46454570;
+  width: 20px;
 }
