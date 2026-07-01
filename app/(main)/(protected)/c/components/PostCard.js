@@ -5,11 +5,13 @@ import {
 	ThumbsUp,
 	ThumbsDown,
 	MessageSquare,
+	Share,
 	Share2,
 	MoreHorizontal,
 	Link as LinkIcon,
 	Image as ImageIcon,
-	Heart
+	Heart,
+	Repeat
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { apiFetch, apiFetchCommunity } from "@/lib/api";
@@ -187,21 +189,21 @@ export function PostCard({ post }) {
 										<MoreHorizontal size={18} />
 									</button>
 								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end" className="bg-[#1c1c1c] border-white/10 text-white">
+								<DropdownMenuContent align="end" className="bg-[#181818] border border-white/10 text-white rounded-2xl shadow-2xl shadow-black/80 min-w-[120px] p-1.5">
 									{isAuthor && (
 										<DropdownMenuItem
 											onClick={(e) => { e.stopPropagation(); setUpdateOpen(true); }}
-											className="hover:bg-white/10 cursor-pointer flex items-center gap-2 text-sm"
+											className="focus:bg-white/10 hover:bg-white/10 cursor-pointer flex items-center gap-4 text-[15px] font-bold px-4 py-3 rounded-xl transition-colors outline-none"
 										>
-											<Edit2 size={14} className="opacity-70" />
+											<Edit2 size={20} className="opacity-80" />
 											Edit Post
 										</DropdownMenuItem>
 									)}
 									<DropdownMenuItem
 										onClick={(e) => { e.stopPropagation(); setDeleteDialogOpen(true); }}
-										className="text-red-400 hover:bg-red-400/10 focus:text-red-400 cursor-pointer flex items-center gap-2 text-sm"
+										className="text-red-500 focus:text-red-500 focus:bg-red-500/10 hover:bg-red-500/10 cursor-pointer flex items-center gap-4 text-[15px] font-bold px-4 py-3 rounded-xl transition-colors outline-none"
 									>
-										<Trash2 size={14} className="opacity-70" />
+										<Trash2 size={20} className="opacity-80" />
 										Delete Post
 									</DropdownMenuItem>
 								</DropdownMenuContent>
@@ -369,49 +371,40 @@ export function PostCard({ post }) {
 				)}
 
 				{/* Dynamic Metrics Footer Strip Row */}
-				<div className="flex items-center gap-1 mt-auto text-white/50 font-semibold text-[13px] tracking-wide">
-					<div className="flex items-center gap-0.5 mr-2">
-						<button
-							className={`flex items-center gap-1.5 hover:bg-white/10 px-2 py-1.5 rounded-lg transition-colors ${userLiked ? "text-red-400" : "hover:text-white/80"}`}
-							onClick={(e) => toggle_post_vote(e, "like")}
-							disabled={voting}
-						>
+				<div className="flex items-center gap-4 sm:gap-6 mt-auto text-white/50 font-medium text-[13px] pt-2">
+					<button
+						className={`flex items-center gap-2 group transition-colors ${userLiked ? "text-red-400" : "hover:text-red-400"}`}
+						onClick={(e) => toggle_post_vote(e, "like")}
+						disabled={voting}
+					>
+						<div className="p-1.5 rounded-full group-hover:bg-red-400/10 transition-colors">
 							<Heart
-								size={16}
-								className={
-									userLiked ? "fill-red-400/20" : "opacity-80"
-								}
+								size={18}
+								className={`transition-colors ${userLiked ? "fill-red-400" : ""}`}
 							/>
-							<span>{likes}</span>
-						</button>
-						{/* <button
-							className={`flex items-center gap-1.5 hover:bg-white/10 px-2 py-1.5 rounded-lg transition-colors ${userVote === "dislike" ? "text-indigo-400" : "hover:text-white/80"}`}
-							onClick={(e) => toggle_post_vote(e, "dislike")}
-							disabled={voting}
-						>
-							<span>{dislikes}</span>
-							<ThumbsDown
-								size={16}
-								className={
-									userVote === "dislike" ? "fill-indigo-400/20" : "opacity-80"
-								}
-							/>
-						</button>*/}
-					</div>
+						</div>
+						<span>{likes}</span>
+					</button>
 
 					<button
-						className="flex items-center gap-2 hover:bg-white/10 px-2 py-1.5 rounded-lg transition-colors"
+						className="flex items-center gap-2 hover:text-white/80 transition-colors group"
 						onClick={(e) => e.stopPropagation()}
 					>
-						<MessageSquare size={16} className="opacity-80" />
-						{post.comment_count || 0}
+						<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
+							<MessageSquare size={18} />
+						</div>
+						<span>{post.comment_count || 0}</span>
 					</button>
+
+					
+
 					<button
-						className="flex items-center gap-2 hover:bg-white/10 px-2 py-1.5 rounded-lg transition-colors ml-1"
+						className="flex items-center gap-2 hover:text-white/80 transition-colors group"
 						onClick={(e) => e.stopPropagation()}
 					>
-						<Share2 size={16} className="opacity-80" />
-						share
+						<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
+							<Share size={18} />
+						</div>
 					</button>
 				</div>
 			</div>
@@ -460,7 +453,7 @@ export function PostCard({ post }) {
 			/>
 
 			<AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-				<AlertDialogContent className="bg-[#1c1c1c] border-white/10 text-white">
+				<AlertDialogContent className="bg-[#1c1c1c] border border-white/10 rounded-2xl text-white">
 					<AlertDialogHeader>
 						<AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
 						<AlertDialogDescription className="text-white/50">
@@ -469,10 +462,10 @@ export function PostCard({ post }) {
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel className="bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white">Cancel</AlertDialogCancel>
+						<AlertDialogCancel className="bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-white rounded-xl">Cancel</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={handleDelete}
-							className="bg-red-500 text-white hover:bg-red-600 border-none"
+							className="bg-red-500 text-white hover:bg-red-600 border-none rounded-xl"
 						>
 							Delete
 						</AlertDialogAction>

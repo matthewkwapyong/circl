@@ -7,10 +7,13 @@ import {
 	ThumbsUp,
 	ThumbsDown,
 	MessageSquare,
+	Share,
 	Share2,
 	MoreHorizontal,
 	ChevronRight,
 	Loader2,
+	Heart,
+	Repeat,
 } from "lucide-react";
 import { useCommunityStore } from "@/store/communityStore";
 import { useSessionStore } from "@/app/store/session";
@@ -235,24 +238,24 @@ export default function SinglePostClient({ communityId, postId }) {
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
 									<button className="text-white/30 hover:text-white transition-colors p-2 -my-2 -mr-2 rounded-lg hover:bg-white/5">
-										< MoreHorizontal size={20} />
+										<MoreHorizontal size={20} />
 									</button>
 								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end" className="bg-[#1c1c1c] border-white/10 text-white">
+								<DropdownMenuContent align="end" className="bg-[#181818] border border-white/10 text-white rounded-2xl shadow-2xl shadow-black/80 min-w-[220px] p-1.5">
 									{isAuthor && (
-										<DropdownMenuItem 
+										<DropdownMenuItem
 											onClick={() => setUpdateOpen(true)}
-											className="hover:bg-white/10 cursor-pointer flex items-center gap-2 text-sm"
+											className="focus:bg-white/10 hover:bg-white/10 cursor-pointer flex items-center gap-4 text-[15px] font-bold px-4 py-3 rounded-xl transition-colors outline-none"
 										>
-											<Edit2 size={14} className="opacity-70" />
+											<Edit2 size={20} className="opacity-80" />
 											Edit Post
 										</DropdownMenuItem>
 									)}
-									<DropdownMenuItem 
+									<DropdownMenuItem
 										onClick={() => setDeleteDialogOpen(true)}
-										className="text-red-400 hover:bg-red-400/10 focus:text-red-400 cursor-pointer flex items-center gap-2 text-sm"
+										className="text-red-500 focus:text-red-500 focus:bg-red-500/10 hover:bg-red-500/10 cursor-pointer flex items-center gap-4 text-[15px] font-bold px-4 py-3 rounded-xl transition-colors outline-none"
 									>
-										<Trash2 size={14} className="opacity-70" />
+										<Trash2 size={20} className="opacity-80" />
 										Delete Post
 									</DropdownMenuItem>
 								</DropdownMenuContent>
@@ -378,42 +381,45 @@ export default function SinglePostClient({ communityId, postId }) {
 					)}
 
 					{/* Social Footprint Metric Action Bar */}
-					<div className="flex items-center gap-3 pt-6 pb-2 border-t border-white/5 mt-4">
-						<div className="flex items-center bg-white/5 hover:bg-white/10 transition-colors rounded-full border border-white/5 overflow-hidden">
-							<button
-								onClick={() => handleVote("like")}
-								disabled={voting}
-								className={`px-4 py-2 transition-colors flex items-center gap-2 text-sm font-semibold ${
-									userLiked
-										? "text-orange-400"
-										: "text-white/60 hover:text-orange-300"
-								}`}
-							>
-								<span>{likes}</span>
-								<ThumbsUp
+					<div className="flex items-center gap-4 sm:gap-6 pt-6 pb-2 border-t border-white/5 mt-4 text-white/50 font-medium text-[13px]">
+						<button
+							className={`flex items-center gap-2 group transition-colors ${userLiked ? "text-red-400" : "hover:text-red-400"}`}
+							onClick={() => handleVote("like")}
+							disabled={voting}
+						>
+							<div className="p-1.5 rounded-full group-hover:bg-red-400/10 transition-colors">
+								<Heart
 									size={18}
-									className={userLiked ? "fill-orange-400/20" : ""}
+									className={`transition-colors ${userLiked ? "fill-red-400" : ""}`}
 								/>
-							</button>
-							{/* <div className="w-[1px] h-4 bg-white/10"></div>
-                            <button
-                                onClick={() => handleVote('dislike')}
-                                disabled={voting}
-                                className={`px-4 py-2 transition-colors flex items-center gap-2 text-sm font-semibold ${
-                                    userVote === 'dislike' ? 'text-indigo-400' : 'text-white/60 hover:text-indigo-300'
-                                }`}
-                            >
-                                <span>{dislikes}</span>
-                                <ThumbsDown size={18} className={userVote === 'dislike' ? 'fill-indigo-400/20' : ''} />
-                            </button>*/}
-						</div>
-
-						<button className="flex items-center gap-2 bg-white/5 hover:bg-white/10 transition-colors rounded-full border border-white/5 px-4 py-1.5 text-xs font-semibold text-white/60 hover:text-white">
-							<MessageSquare size={16} /> 12 comments
+							</div>
+							<span>{likes}</span>
 						</button>
 
-						<button className="flex items-center gap-2 bg-white/5 hover:bg-white/10 transition-colors rounded-full border border-white/5 px-4 py-1.5 text-xs font-semibold text-white/60 hover:text-white ml-auto sm:ml-0">
-							<Share2 size={16} /> share
+						<button
+							className="flex items-center gap-2 hover:text-white/80 transition-colors group"
+						>
+							<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
+								<MessageSquare size={18} />
+							</div>
+							<span>{post.comment_count || 0}</span>
+						</button>
+
+						<button
+							className="flex items-center gap-2 hover:text-white/80 transition-colors group"
+						>
+							<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
+								<Repeat size={18} />
+							</div>
+							<span>{post.repost_count || 0}</span>
+						</button>
+
+						<button
+							className="flex items-center gap-2 hover:text-white/80 transition-colors group ml-auto sm:ml-0"
+						>
+							<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
+								<Share size={18} />
+							</div>
 						</button>
 					</div>
 				</div>
@@ -436,7 +442,7 @@ export default function SinglePostClient({ communityId, postId }) {
 			/>
 
 			<AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-				<AlertDialogContent className="bg-[#1c1c1c] border-white/10 text-white">
+				<AlertDialogContent className="bg-[#1c1c1c] border border-white/10 rounded-2xl text-white">
 					<AlertDialogHeader>
 						<AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
 						<AlertDialogDescription className="text-white/50">
@@ -445,10 +451,10 @@ export default function SinglePostClient({ communityId, postId }) {
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel className="bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white">Cancel</AlertDialogCancel>
+						<AlertDialogCancel className="bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-white rounded-xl">Cancel</AlertDialogCancel>
 						<AlertDialogAction 
 							onClick={handleDelete}
-							className="bg-red-500 text-white hover:bg-red-600 border-none"
+							className="bg-red-500 text-white hover:bg-red-600 border-none rounded-xl"
 						>
 							Delete
 						</AlertDialogAction>

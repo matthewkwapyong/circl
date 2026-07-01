@@ -142,7 +142,7 @@ export function UpdatePostDialog({ post, open, setOpen, onSuccess }) {
         <Dialog open={open} onOpenChange={(val) => {
             if (!val && !isLoading) setOpen(false);
         }}>
-            <DialogContent className="sm:max-w-xl p-0 overflow-hidden border-border bg-card shadow-2xl">
+            <DialogContent className="sm:max-w-xl p-0 overflow-hidden border border-white/10 rounded-2xl bg-card shadow-2xl shadow-black/50">
                 <DialogHeader className="px-6 pt-6 pb-2 text-left">
                     <DialogTitle className="text-[22px] font-bold tracking-tight">Edit Post</DialogTitle>
                 </DialogHeader>
