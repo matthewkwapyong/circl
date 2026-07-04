@@ -70,7 +70,7 @@ export default function SinglePostClient({ communityId, postId }) {
 	const removePost = useCommunityStore((state) => state.removePost);
 
 	const handleDelete = async () => {
-		
+
 		try {
 			const slug = community?.slug || communityId;
 			const res = await apiFetchCommunity(`/community/posts/${slug}/${post.id}`, {
@@ -138,7 +138,7 @@ export default function SinglePostClient({ communityId, postId }) {
 			setUserLiked(prevUserVote);
 		} finally {
 			setVoting(false);
-		}	
+		}
 	};
 
 	if (isLoading) {
@@ -182,7 +182,7 @@ export default function SinglePostClient({ communityId, postId }) {
 	const postType = post.post_type || "text";
 
 	return (
-		<div className="w-full min-h-screen bg-background text-foreground">
+		<div className="w-full min-h-screen bg-[#0F0F10] text-[#F2F1ED]">
 			{/* Context Breadcrumbs Array */}
 			<div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-2">
 				<div className="flex items-center text-[11px] font-medium text-white/40 tracking-wide uppercase group cursor-pointer w-fit">
@@ -201,11 +201,11 @@ export default function SinglePostClient({ communityId, postId }) {
 
 			{/* Post Wrapper Canvas */}
 			<div className="max-w-4xl mx-auto px-4 sm:px-6 pb-20 mt-4">
-				<div className="bg-[#1c1c1c] border border-white/5 rounded-xl p-6 sm:p-8 shadow-sm relative">
+				<div className="rounded-2xl p-6 sm:p-8 relative">
 					{/* Header Anchor Row */}
 					<div className="flex items-center justify-between mb-6">
-						<div className="flex items-center gap-3 text-sm group cursor-pointer w-fit">
-							<div className="w-8 h-8 rounded-full bg-[#f97316] overflow-hidden flex items-center justify-center text-[10px] font-bold text-white shadow-inner shrink-0">
+						<div className="flex items-center gap-3 group cursor-pointer w-fit">
+							<div className="w-8 h-8 rounded-full bg-[#f97316] overflow-hidden flex items-center justify-center text-[10px] font-bold text-[#F2F1ED] shrink-0 border border-[rgba(255,255,255,0.08)]">
 								<img
 									src="/placeholder-avatar.jpg"
 									alt=""
@@ -216,17 +216,17 @@ export default function SinglePostClient({ communityId, postId }) {
 									}}
 								/>
 							</div>
-							<div className="flex flex-col">
-								<div className="flex items-center gap-2">
-									<span className="font-semibold text-white/90 group-hover:underline">
+							<div className="flex flex-col justify-center mt-1">
+								<div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#8B8B8F] font-medium">
+									<span className="text-[#F2F1ED] font-semibold group-hover:underline">
 										{authorHandle}
 									</span>
-									<span className="text-white/30 text-xs">•</span>
-									<span className="text-[12px] font-medium text-white/40">
+									<span className="text-[rgba(255,255,255,0.06)] text-xs leading-none">•</span>
+									<span>
 										{relativeTime}
 									</span>
 									{post.updated_at && post.created_at !== post.updated_at && (
-										<span className="text-white/30 text-[11px] italic">
+										<span className="text-[#8B8B8F]/70 italic">
 											(edited)
 										</span>
 									)}
@@ -241,7 +241,7 @@ export default function SinglePostClient({ communityId, postId }) {
 										<MoreHorizontal size={20} />
 									</button>
 								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end" className="bg-[#181818] border border-white/10 text-white rounded-2xl shadow-2xl shadow-black/80 min-w-[220px] p-1.5">
+								<DropdownMenuContent align="end" className="bg-[#181818] border border-white/3 text-white rounded-2xl shadow-2xl shadow-black/80 min-w-[120px] p-1.5">
 									{isAuthor && (
 										<DropdownMenuItem
 											onClick={() => setUpdateOpen(true)}
@@ -264,14 +264,14 @@ export default function SinglePostClient({ communityId, postId }) {
 					</div>
 
 					{/* Content Payload Blocks */}
-					<div className="mb-8">
+					<div className="mb-6">
 						{post.title && (
-							<h1 className="text-2xl sm:text-[22px] font-bold text-white/90 leading-snug mb-4 tracking-tight">
+							<h1 className="text-3xl font-semibold text-[#F2F1ED] leading-snug mb-4 tracking-tight">
 								{post.title}
 							</h1>
 						)}
 						{post.body && (
-							<p className="text-[14px] leading-relaxed text-white/70 whitespace-pre-wrap">
+							<p className="text-[16px] leading-relaxed text-[#F2F1ED]/90 whitespace-pre-wrap">
 								{post.body}
 							</p>
 						)}
@@ -335,7 +335,7 @@ export default function SinglePostClient({ communityId, postId }) {
 							{post.media.length >= 4 && (
 								<div className="grid grid-cols-2 grid-rows-2 gap-3 w-full aspect-square sm:aspect-video cursor-zoom-in">
 									{post.media.slice(0, 4).map((img, idx) => (
-										<div 
+										<div
 											key={idx}
 											className="relative w-full h-full bg-[#0f0f0f] rounded-xl overflow-hidden shadow-inner border border-white/5 group"
 										>
@@ -381,44 +381,45 @@ export default function SinglePostClient({ communityId, postId }) {
 					)}
 
 					{/* Social Footprint Metric Action Bar */}
-					<div className="flex items-center gap-4 sm:gap-6 pt-6 pb-2 border-t border-white/5 mt-4 text-white/50 font-medium text-[13px]">
+					<div className="flex items-center gap-3 sm:gap-5 pb-2 mt-6 text-[#8B8B8F] font-medium text-[13px]">
 						<button
-							className={`flex items-center gap-2 group transition-colors ${userLiked ? "text-red-400" : "hover:text-red-400"}`}
+							className={`flex items-center gap-2 group transition-colors ${userLiked ? "text-[#F9F3E9]" : "hover:text-[#F9F3E9]"}`}
 							onClick={() => handleVote("like")}
 							disabled={voting}
 						>
-							<div className="p-1.5 rounded-full group-hover:bg-red-400/10 transition-colors">
+							<div className="p-1.5 rounded-full group-hover:bg-[#F9F3E9]/10 transition-colors">
 								<Heart
 									size={18}
-									className={`transition-colors ${userLiked ? "fill-red-400" : ""}`}
+									strokeWidth={1.5}
+									className={`transition-colors ${userLiked ? "fill-[#F9F3E9]" : ""}`}
 								/>
 							</div>
 							<span>{likes}</span>
 						</button>
 
 						<button
-							className="flex items-center gap-2 hover:text-white/80 transition-colors group"
+							className="flex items-center gap-2 hover:text-[#F9F3E9] transition-colors group"
 						>
-							<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
-								<MessageSquare size={18} />
+							<div className="p-1.5 rounded-full group-hover:bg-[#F9F3E9]/10 transition-colors">
+								<MessageSquare size={18} strokeWidth={1.5} />
 							</div>
 							<span>{post.comment_count || 0}</span>
 						</button>
 
 						<button
-							className="flex items-center gap-2 hover:text-white/80 transition-colors group"
+							className="flex items-center gap-2 hover:text-[#F9F3E9] transition-colors group"
 						>
-							<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
-								<Repeat size={18} />
+							<div className="p-1.5 rounded-full group-hover:bg-[#F9F3E9]/10 transition-colors">
+								<Repeat size={18} strokeWidth={1.5} />
 							</div>
 							<span>{post.repost_count || 0}</span>
 						</button>
 
 						<button
-							className="flex items-center gap-2 hover:text-white/80 transition-colors group ml-auto sm:ml-0"
+							className="flex items-center gap-2 hover:text-[#F9F3E9] transition-colors group ml-auto sm:ml-0"
 						>
-							<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
-								<Share size={18} />
+							<div className="p-1.5 rounded-full group-hover:bg-[#F9F3E9]/10 transition-colors">
+								<Share size={18} strokeWidth={1.5} />
 							</div>
 						</button>
 					</div>
@@ -434,7 +435,7 @@ export default function SinglePostClient({ communityId, postId }) {
 				</div>
 			</div>
 
-			<UpdatePostDialog 
+			<UpdatePostDialog
 				post={post}
 				open={updateOpen}
 				setOpen={setUpdateOpen}
@@ -452,7 +453,7 @@ export default function SinglePostClient({ communityId, postId }) {
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel className="bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-white rounded-xl">Cancel</AlertDialogCancel>
-						<AlertDialogAction 
+						<AlertDialogAction
 							onClick={handleDelete}
 							className="bg-red-500 text-white hover:bg-red-600 border-none rounded-xl"
 						>
