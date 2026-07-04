@@ -29,7 +29,7 @@ export default function PasswordResetPage({ token }) {
             }
             return data
         } catch (error) {
-            console.log(error)
+            // console.error(error)
         }
     }
 
@@ -55,7 +55,7 @@ export default function PasswordResetPage({ token }) {
             }
             return data
         } catch (error) {
-            console.log(error)
+            // console.log(error)
         }
     }
 

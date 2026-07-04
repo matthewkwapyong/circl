@@ -13,7 +13,6 @@ export async function getMySubscriptions() {
             "Authorization": `Bearer ${token?.value}`,
         },
     });
-    console.log(response)
 
     if (!response.ok) {
         throw new Error("Failed to fetch subscriptions");
@@ -26,13 +25,13 @@ export async function cancelSubscription(subscriptionId) {
     const cookieStore = await cookies();
     const token = cookieStore.get("access_token");
 
-    const response = await internalFetch(`${process.env.NEXT_PUBLIC_SUBSCRIPTION_API_URL}/subscriptions/${subscriptionId}/cancel`, {
+    const response = await internalFetch(`${process.env.NEXT_PUBLIC_SUBSCRIPTION_API_URL}/subscription/${subscriptionId}/cancel`, {
         method: "POST",
         headers: {
             "Authorization": `Bearer ${token?.value}`,
         },
     });
-
+    console.log(response)    
     if (!response.ok) {
         throw new Error("Failed to cancel subscription");
     }

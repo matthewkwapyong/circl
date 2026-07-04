@@ -19,7 +19,6 @@ export async function GET(req) {
 			},
 		},
 	);
-	console.log(res.status)
 	if (!res.ok) return redirect("/login");
 
 	const tokens = await res.json();
