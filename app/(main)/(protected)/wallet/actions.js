@@ -80,7 +80,6 @@ export async function resolveBankAccount(bankCode, accountNumber) {
             "Authorization": `Bearer ${token?.value}`,
         },
     });
-    console.log(response)
     if (!response.ok) {
         const err = await response.text();
         throw new Error(err || "Failed to resolve account");

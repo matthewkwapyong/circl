@@ -39,7 +39,6 @@ export function WsProvider({ children }) {
 	const { addNotification } = useNotificationStore();
 	// const user = useAuthStore(state => state.user)
 	const authUser = useSessionStore((state) => state.user);
-	console.log(authUser);
 
 	const router = useRouter();
 	const wsRef = useRef(null);
@@ -66,9 +65,9 @@ export function WsProvider({ children }) {
 				const ws = new WebSocket(wsUrl);
 				wsRef.current = ws;
 
-				ws.onopen = () => {
-					console.log("WebSocket connection established");
-				};
+				// ws.onopen = () => {
+				// 	console.log("WebSocket connection established");
+				// };
 
 				ws.onmessage = (event) => {
 					try {
@@ -108,9 +107,9 @@ export function WsProvider({ children }) {
 					console.error("WebSocket error:", error);
 				};
 
-				ws.onclose = () => {
-					console.log("WebSocket connection closed");
-				};
+				// ws.onclose = () => {
+				// 	console.log("WebSocket connection closed");
+				// };
 			} catch (err) {
 				console.error("Failed to establish WebSocket connection:", err);
 			}

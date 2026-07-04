@@ -116,7 +116,6 @@ export function CommunitySettings({ community }) {
                 method: "PATCH",
                 body: formData
             });
-            console.log(res)
             if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
                 setSaveStatus(errData.message || "Failed to save settings.");
@@ -380,6 +379,7 @@ export function CommunitySettings({ community }) {
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
+                                
                                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                                 <AlertDialogAction onClick={handleDelete} className="bg-red-500 hover:bg-red-600 text-white">
                                     Delete Community
