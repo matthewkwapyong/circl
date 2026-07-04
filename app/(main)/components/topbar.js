@@ -79,8 +79,8 @@ export function TopBar() {
                 )}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-90 rounded border border-white/10 ">
-              <DropdownMenuLabel className="flex justify-between items-center">
+            <DropdownMenuContent align="end" className="w-100 rounded-xl border-none border-white/5  shadow-2xl shadow-black/80">
+              <DropdownMenuLabel className="flex justify-between items-center py-5">
                 <span>Notifications</span>
                 {unreadCount > 0 && <span className="text-xs font-normal text-muted-foreground">{unreadCount} unread</span>}
               </DropdownMenuLabel>

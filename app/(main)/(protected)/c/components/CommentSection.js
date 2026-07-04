@@ -18,7 +18,6 @@ export function CommentSection({ communitySlug, postId, initialCommentCount }) {
             const res = await fetchComments(communitySlug, postId, cursor);
             if (res.ok) {
                 const data = await res.json();
-                console.log(data)
                 if (cursor) {
                     setComments(prev => [...prev, ...data.data]);
                 } else {
@@ -62,9 +61,9 @@ export function CommentSection({ communitySlug, postId, initialCommentCount }) {
         <div className="flex flex-col gap-2">
             {/* Header Configuration Matrix */}
             <div className="flex items-center justify-between mb-4 px-1">
-                <h3 className="text-white/90 font-medium text-[15px]">{totalCount} comments</h3>
-                <div className="flex items-center text-xs text-white/50 cursor-pointer hover:text-white/80 transition-colors font-medium">
-                    Sort by: <span className="text-white/80 ml-1">Best</span> <ChevronRight size={12} className="ml-1 rotate-90 opacity-60" />
+                <h3 className="text-[#F2F1ED] font-medium text-[15px]">{totalCount} comments</h3>
+                <div className="flex items-center text-xs text-[#8B8B8F] cursor-pointer hover:text-[#F2F1ED] transition-colors font-medium">
+                    Sort by: <span className="text-[#F2F1ED]/80 ml-1">Best</span> <ChevronRight size={12} className="ml-1 rotate-90 opacity-60" />
                 </div>
             </div>
 
@@ -72,7 +71,7 @@ export function CommentSection({ communitySlug, postId, initialCommentCount }) {
             <CommentInput onSubmit={handleCreateComment} />
 
             {/* Comments List */}
-            <div className="flex flex-col divide-y divide-white/5 mt-6">
+            <div className="flex flex-col divide-y divide-[rgba(255,255,255,0.06)] mt-6">
                 {comments?.map(comment => (
                     <CommentItem 
                         key={comment.id} 
@@ -89,7 +88,7 @@ export function CommentSection({ communitySlug, postId, initialCommentCount }) {
                 <button 
                     onClick={() => loadComments(nextCursor)}
                     disabled={isLoading}
-                    className="w-full py-4 text-sm font-semibold text-white/40 hover:text-white transition-colors bg-white/[0.02] hover:bg-white/[0.04] rounded-xl mt-4 border border-white/5"
+                    className="w-full py-4 text-sm font-semibold text-[#8B8B8F] hover:text-[#F9F3E9] transition-all bg-transparent rounded-xl mt-4 border border-[rgba(255,255,255,0.06)] hover:bg-[rgba(255,255,255,0.02)] shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
                 >
                     {isLoading ? "Loading..." : "Load more comments"}
                 </button>

@@ -154,7 +154,7 @@ export function PostCard({ post }) {
 	const postType = post.post_type || "text";
 
 	return (
-		<div className="flex bg-[#1c1c1c]rounded-xl overflow-hidden hover:border-white/20 transition-colors p-3 pr-4 shadow-sm mb-4">
+		<div className="flex  overflow-hidden  border-b border-[rgba(255,255,255,0.06)] transition-colors p-3 pr-4 mb-4">
 			{/* Right Column: Content Payload Pipeline */}
 			<div
 				onClick={() => router.push(`/c/${post.slug}/p/${post.id}`)}
@@ -196,7 +196,7 @@ export function PostCard({ post }) {
 											className="focus:bg-white/10 hover:bg-white/10 cursor-pointer flex items-center gap-4 text-[15px] font-bold px-4 py-3 rounded-xl transition-colors outline-none"
 										>
 											<Edit2 size={20} className="opacity-80" />
-											Edit Post
+											Edit Posts
 										</DropdownMenuItem>
 									)}
 									<DropdownMenuItem

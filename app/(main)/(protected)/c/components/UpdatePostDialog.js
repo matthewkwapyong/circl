@@ -5,30 +5,30 @@ import { Loader2, Image as ImageIcon, Link as LinkIcon, X } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetchCommunity } from "@/lib/api";
 import { useCommunityStore } from "@/store/communityStore";
+import { useSessionStore } from "@/app/store/session";
 import {
     Dialog,
     DialogContent,
-    DialogHeader,
-    DialogTitle,
 } from "@/components/ui/dialog";
 
 export function UpdatePostDialog({ post, open, setOpen, onSuccess }) {
     const updatePost = useCommunityStore(state => state.updatePost);
     const community = useCommunityStore(state => state.community);
-    
+    const user = useSessionStore(state => state.user);
+
     // Core state initialized from post
     const [title, setTitle] = useState(post.title || "");
     const [body, setBody] = useState(post.body || "");
     const [linkUrl, setLinkUrl] = useState(post.link_url || "");
-    
+
     // Media management
     const [existingMedia, setExistingMedia] = useState(post.media || []);
     const [newImages, setNewImages] = useState([]); // Array of { file, preview }
-    
+
     // UI state
     const [showLinkInput, setShowLinkInput] = useState(!!post.link_url);
     const [isLoading, setIsLoading] = useState(false);
-    
+
     const fileInputRef = useRef(null);
 
     // Sync state if post changes while dialog is potentially reused
@@ -58,7 +58,7 @@ export function UpdatePostDialog({ post, open, setOpen, onSuccess }) {
         if (e.target.files && e.target.files.length > 0) {
             const files = Array.from(e.target.files);
             const combinedCount = existingMedia.length + newImages.length;
-            
+
             setNewImages(prev => {
                 const updated = [...prev];
                 for (let file of files) {
@@ -68,7 +68,7 @@ export function UpdatePostDialog({ post, open, setOpen, onSuccess }) {
                 }
                 return updated;
             });
-            
+
             setLinkUrl("");
             setShowLinkInput(false);
         }
@@ -101,12 +101,12 @@ export function UpdatePostDialog({ post, open, setOpen, onSuccess }) {
             formData.append("body", body);
             formData.append("link_url", linkUrl);
             formData.append("post_type", postType);
-            
+
             // Send existing media IDs to keep
             existingMedia.forEach(m => {
                 formData.append("existing_media", m.id);
             });
-            
+
             // Send new images
             newImages.forEach(imgObj => {
                 formData.append("new_images", imgObj.file);
@@ -142,22 +142,38 @@ export function UpdatePostDialog({ post, open, setOpen, onSuccess }) {
         <Dialog open={open} onOpenChange={(val) => {
             if (!val && !isLoading) setOpen(false);
         }}>
-            <DialogContent className="sm:max-w-xl p-0 overflow-hidden border border-white/10 rounded-2xl bg-card shadow-2xl shadow-black/50">
-                <DialogHeader className="px-6 pt-6 pb-2 text-left">
-                    <DialogTitle className="text-[22px] font-bold tracking-tight">Edit Post</DialogTitle>
-                </DialogHeader>
+            <DialogContent className="sm:max-w-xl p-0 overflow-hidden border border-[rgba(255,255,255,0.06)] rounded-2xl bg-[#18181B] shadow-[0_1px_3px_rgba(0,0,0,0.4),_0_8px_24px_rgba(0,0,0,0.25)]">
 
                 <div className="px-6 py-4 space-y-4 max-h-[65vh] overflow-y-auto">
+                    <div className="flex gap-3">
+                        <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-[rgba(255,255,255,0.08)] bg-zinc-800 flex items-center justify-center text-[12px] font-bold text-[#F2F1ED] uppercase">
+                            {user?.avatar_url ? (
+                                <img src={user.avatar_url} alt="" className="w-full h-full object-cover" />
+                            ) : (
+                                user?.username?.substring(0, 2) || "U"
+                            )}
+                        </div>
+                        <div className="flex justify-between items-center mb-1 pr-1">
+                            <span className="font-bold text-[#F2F1ED]">
+                                {user?.username || "user"}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    {/* Title Wrapper */}
                     <div>
-                        <input 
+                        <input
                             type="text"
                             placeholder="Title"
                             value={title}
+                            autoFocus
                             onChange={(e) => setTitle(e.target.value)}
                             className="w-full text-xl font-bold bg-transparent border-none placeholder:text-muted-foreground/60 focus:outline-none focus:ring-0 px-1 py-2"
                         />
                     </div>
 
+                    {/* Body Textarea */}
                     <div>
                         <textarea
                             placeholder="Body (optional)"
@@ -167,36 +183,36 @@ export function UpdatePostDialog({ post, open, setOpen, onSuccess }) {
                         />
                     </div>
 
-                    {/* Media Combined Display */}
+                    {/* Previews Array Layer */}
                     {(existingMedia.length > 0 || newImages.length > 0) && (
                         <div className="pt-2 px-1 space-y-3">
                             <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none snap-x">
                                 {existingMedia.map((img) => (
-                                    <div key={img.id} className="relative h-28 w-28 shrink-0 rounded-2xl overflow-hidden border border-border group snap-start bg-muted">
+                                    <div key={img.id} className="relative h-28 w-28 shrink-0 rounded-2xl overflow-hidden border border-[rgba(255,255,255,0.08)] group snap-start bg-[#1C1C1F]">
                                         <img src={img.url} className="w-full h-full object-cover" alt="existing attachment" />
-                                        <button 
+                                        <button
                                             onClick={() => handleExistingMediaRemove(img.id)}
-                                            className="absolute top-1.5 right-1.5 h-7 w-7 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black"
+                                            className="absolute top-1.5 right-1.5 h-7 w-7 rounded-full bg-black/60 flex items-center justify-center text-[#F2F1ED] opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black"
                                         >
                                             <X size={14} />
                                         </button>
                                     </div>
                                 ))}
                                 {newImages.map((img, idx) => (
-                                    <div key={idx} className="relative h-28 w-28 shrink-0 rounded-2xl overflow-hidden border border-border group snap-start bg-muted">
+                                    <div key={idx} className="relative h-28 w-28 shrink-0 rounded-2xl overflow-hidden border border-[rgba(255,255,255,0.08)] group snap-start bg-[#1C1C1F]">
                                         <img src={img.preview} className="w-full h-full object-cover" alt="new attachment" />
-                                        <button 
+                                        <button
                                             onClick={() => handleNewImageRemove(idx)}
-                                            className="absolute top-1.5 right-1.5 h-7 w-7 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black"
+                                            className="absolute top-1.5 right-1.5 h-7 w-7 rounded-full bg-black/60 flex items-center justify-center text-[#F2F1ED] opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black"
                                         >
                                             <X size={14} />
                                         </button>
                                     </div>
                                 ))}
                                 {(existingMedia.length + newImages.length < 5) && (
-                                    <button 
+                                    <button
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="h-28 w-28 shrink-0 rounded-2xl border-2 border-dashed border-border flex items-center justify-center text-muted-foreground hover:bg-muted/50 transition-colors"
+                                        className="h-28 w-28 shrink-0 rounded-2xl border-2 border-dashed border-[rgba(255,255,255,0.08)] flex items-center justify-center text-[#8B8B8F] hover:bg-[rgba(255,255,255,0.02)] transition-colors"
                                     >
                                         <ImageIcon size={28} className="opacity-50" />
                                     </button>
@@ -205,44 +221,72 @@ export function UpdatePostDialog({ post, open, setOpen, onSuccess }) {
                         </div>
                     )}
 
+
+                    {/* Link Target Input */}
                     {showLinkInput && (
                         <div className="pt-2 px-1">
-                            <div className="flex items-center gap-3 border-2 border-muted bg-muted/10 rounded-xl px-4 py-3">
-                                <LinkIcon size={18} className="text-muted-foreground" />
-                                <input 
+                            <div className="flex items-center gap-3 border-2 border-muted bg-muted/10 rounded-xl px-4 py-3 focus-within:border-primary/50 focus-within:bg-muted/20 transition-all">
+                                <LinkIcon size={18} className="text-muted-foreground shrink-0" />
+                                <input
                                     type="url"
                                     placeholder="https://..."
                                     value={linkUrl}
-                                    onChange={(e) => setLinkUrl(e.target.value)}
-                                    className="flex-1 bg-transparent border-none text-[15px] focus:outline-none"
+                                    onChange={(e) => {
+                                        setLinkUrl(e.target.value);
+                                        if (!e.target.value.trim()) setShowLinkInput(false);
+                                    }}
+                                    autoFocus
+                                    className="flex-1 bg-transparent border-none text-[15px] focus:outline-none focus:ring-0 min-w-0 placeholder:text-muted-foreground/60"
                                 />
-                                <button onClick={() => { setLinkUrl(""); setShowLinkInput(false); }}>
+                                <button
+                                    onClick={() => {
+                                        setLinkUrl("");
+                                        setShowLinkInput(false);
+                                    }}
+                                    className="p-1.5 rounded-full text-muted-foreground hover:bg-muted/80 hover:text-foreground active:scale-95 transition-all"
+                                >
                                     <X size={16} />
                                 </button>
                             </div>
                         </div>
                     )}
 
-                    <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" multiple className="hidden" />
+                    {/* Physical Local File Binding */}
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                    />
                 </div>
 
-                <div className="px-6 py-4 bg-muted/20 border-t border-border flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                        <button disabled={showLinkInput} onClick={() => fileInputRef.current?.click()} className="p-2.5 text-primary hover:bg-primary/10 rounded-xl">
-                            <ImageIcon size={22} />
+                <div className="px-4 py-3 flex items-center justify-between mt-2">
+                    <div className="flex items-center gap-3 text-[#F2F1ED]/80 ml-1">
+                        <button disabled={showLinkInput} onClick={() => fileInputRef.current?.click()} className="hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <ImageIcon size={20} strokeWidth={2} />
                         </button>
-                        <button disabled={existingMedia.length > 0 || newImages.length > 0} onClick={() => setShowLinkInput(true)} className="p-2.5 text-primary hover:bg-primary/10 rounded-xl">
-                            <LinkIcon size={22} />
+                        <button disabled={existingMedia.length > 0 || newImages.length > 0} onClick={() => setShowLinkInput(true)} className="hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <LinkIcon size={20} strokeWidth={2} />
                         </button>
                     </div>
 
-                    <button 
-                        disabled={isLoading || !title.trim()}
-                        onClick={handleSubmit}
-                        className="px-8 py-2.5 bg-primary text-primary-foreground font-bold rounded-full hover:bg-primary/95 transition-all flex items-center gap-2"
-                    >
-                        {isLoading ? <Loader2 size={16} className="animate-spin" /> : "Save Changes"}
-                    </button>
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => setOpen(false)}
+                            className="px-5 py-2 bg-white/5 hover:bg-white/10 text-white font-bold rounded-xl transition-all text-sm"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            disabled={isLoading || !title.trim()}
+                            onClick={handleSubmit}
+                            className="px-8 py-2.5 bg-primary text-primary-foreground font-bold text-sm tracking-wide rounded-full hover:bg-primary/95 transition-all disabled:opacity-50 flex items-center gap-2 shadow-md hover:shadow-lg active:scale-95"
+                        >
+                            {isLoading ? <Loader2 size={16} className="animate-spin" /> : "Edit"}
+                        </button>
+                    </div>
                 </div>
             </DialogContent>
         </Dialog>

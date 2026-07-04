@@ -173,7 +173,7 @@ export function CommentItem({
 		<div className="flex flex-col gap-3 py-4">
 			<div className="flex gap-3">
 				{/* Avatar */}
-				<div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-white/10 bg-zinc-800 flex items-center justify-center text-[10px] font-bold text-white uppercase">
+				<div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-[rgba(255,255,255,0.08)] bg-zinc-800 flex items-center justify-center text-[10px] font-bold text-[#F2F1ED] uppercase">
 					{/* Simplified avatar for now */}
 					{comment?.author.username?.substring(0, 2) || "U"}
 				</div>
@@ -181,18 +181,18 @@ export function CommentItem({
 				<div className="flex-1 flex flex-col gap-1">
 					{/* Header */}
 					<div className="flex items-center gap-2 text-xs">
-						<span className="font-semibold text-white/90">
+						<span className="font-semibold text-[#F2F1ED]">
 							{comment.author.username ||
 								`user_${comment.author_id.substring(0, 8)}`}
 						</span>
-						<span className="text-white/30">•</span>
-						<span className="text-white/40">{relativeTime}</span>
+						<span className="text-[rgba(255,255,255,0.06)] leading-none">•</span>
+						<span className="text-[#8B8B8F]">{relativeTime}</span>
 					</div>
 
 					{/* Body */}
-					<div className="text-[14px] leading-relaxed text-white/80 whitespace-pre-wrap">
+					<div className="text-[14px] leading-relaxed text-[#F2F1ED]/90 whitespace-pre-wrap">
 						{comment.is_deleted ? (
-							<span className="italic text-white/30">[Comment deleted]</span>
+							<span className="italic text-[#8B8B8F]/70">[Comment deleted]</span>
 						) : isEditing ? (
 							<div className="mt-1">
 								<CommentInput
@@ -209,42 +209,43 @@ export function CommentItem({
 					</div>
 
 					{/* Actions */}
-					<div className="flex items-center gap-4 mt-1 text-white/50 text-[12px] font-medium transition-colors">
+					<div className="flex items-center gap-4 mt-1 text-[#8B8B8F] text-[12px] font-medium transition-colors">
 						<div className="flex items-center gap-0.5">
 							<button
 								onClick={() => handleVote("like")}
 								disabled={voting}
-								className={`flex items-center gap-1.5 hover:bg-white/5 px-2 py-1 rounded transition-colors ${userLiked ? "text-orange-400" : "hover:text-white/80"}`}
+								className={`flex items-center gap-1.5 hover:bg-[rgba(255,255,255,0.02)] px-2 py-1 rounded transition-colors ${userLiked ? "text-[#F9F3E9]" : "hover:text-[#F9F3E9]"}`}
 							>
 								<span>{likes}</span>
 								<ThumbsUp
 									size={14}
-									className={userLiked ? "fill-orange-400/20" : ""}
+									strokeWidth={1.5}
+									className={userLiked ? "fill-[#F9F3E9]" : ""}
 								/>
 							</button>
 							{/* <button
                                 onClick={() => handleVote('dislike')}
                                 disabled={voting}
-                                className={`flex items-center gap-1.5 hover:bg-white/5 px-2 py-1 rounded transition-colors ${userVote === 'dislike' ? 'text-indigo-400' : 'hover:text-white/80'}`}
+                                className={`flex items-center gap-1.5 hover:bg-white/5 px-2 py-1 rounded transition-colors ${userVote === 'dislike' ? 'text-indigo-400' : 'hover:text-[#F9F3E9]'}`}
                             >
                                 <span>{dislikes}</span>
-                                <ThumbsDown size={14} className={userVote === 'dislike' ? 'fill-indigo-400/20' : ''} />
+                                <ThumbsDown size={14} strokeWidth={1.5} className={userVote === 'dislike' ? 'fill-indigo-400/20' : ''} />
                             </button>*/}
 						</div>
 
 						<button
 							onClick={() => setIsReplying(!isReplying)}
-							className="flex items-center gap-1.5 hover:text-white/80 transition-colors"
+							className="flex items-center gap-1.5 hover:text-[#F9F3E9] transition-colors"
 						>
-							<Reply size={14} />
+							<Reply size={14} strokeWidth={1.5} />
 							Reply
 						</button>
 
 						{(isAuthor || isAdmin) && !comment.is_deleted && (
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
-									<button className="p-1 hover:text-white/80 transition-colors ml-auto">
-										<MoreHorizontal size={14} />
+									<button className="p-1 hover:text-[#F9F3E9] transition-colors ml-auto">
+										<MoreHorizontal size={14} strokeWidth={1.5} />
 									</button>
 								</DropdownMenuTrigger>
 								<DropdownMenuContent
@@ -289,7 +290,7 @@ export function CommentItem({
 					{comment.child_count > 0 && (
 						<button
 							onClick={toggleReplies}
-							className="flex items-center gap-2 mt-2 text-[12px] font-bold text-indigo-400 hover:text-indigo-300 transition-colors w-fit"
+							className="flex items-center gap-2 mt-2 text-[12px] font-bold text-[#8B8B8F] hover:text-[#F2F1ED] transition-colors w-fit"
 						>
 							<ChevronDown
 								size={14}
@@ -303,7 +304,7 @@ export function CommentItem({
 
 					{/* Replies List */}
 					{showReplies && (
-						<div className="mt-2 border-l-2 border-white/5 pl-4 sm:pl-6 flex flex-col">
+						<div className="mt-2 border-l-2 border-[rgba(255,255,255,0.06)] pl-4 sm:pl-6 flex flex-col">
 							{replies.map((reply) => (
 								<CommentItem
 									key={reply.id}
