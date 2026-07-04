@@ -30,7 +30,6 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function CommunityClientProfile({ initialCommunity, isMember }) {
-    console.log(initialCommunity)
     const router = useRouter();
     const hydrateCommunity = useCommunityStore(state => state.hydrateCommunity);
     const storeCommunity = useCommunityStore(state => state.community);
@@ -40,7 +39,6 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
     }, [initialCommunity, hydrateCommunity]);
 
     const community = storeCommunity || initialCommunity;
-
     const posts = useCommunityStore(state => state.posts);
     const fetchInitialPosts = useCommunityStore(state => state.fetchInitialPosts);
     const isFetchingPosts = useCommunityStore(state => state.isFetchingPosts);
@@ -60,6 +58,8 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
 
     const [isJoining, setIsJoining] = useState(false);
     const [isLeaving, setIsLeaving] = useState(false);
+    const [isPreparingLeave, setIsPreparingLeave] = useState(false);
+    const [leaveSubscriptionEnd, setLeaveSubscriptionEnd] = useState(null);
     const [showLeaveDialog, setShowLeaveDialog] = useState(false);
     const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
     const [subscriptionPlan, setSubscriptionPlan] = useState(null);
@@ -120,6 +120,29 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
         }
     };
 
+    const handlePrepareLeave = async () => {
+        if (community.is_paid) {
+            setIsPreparingLeave(true);
+            try {
+                const res = await apiFetchSubscription('/subscription/my', { method: 'GET' });
+                if (res.ok) {
+                    const subs = await res.json();
+                    const activeSub = subs.find(s => s.community_id === community.id && s.status === 'active');
+                    if (activeSub && activeSub.current_period_end) {
+                        setLeaveSubscriptionEnd(activeSub.current_period_end);
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to fetch subscription for leave:", err);
+            } finally {
+                setIsPreparingLeave(false);
+                setShowLeaveDialog(true);
+            }
+        } else {
+            setShowLeaveDialog(true);
+        }
+    };
+
     const handleLeave = async () => {
         setIsLeaving(true);
         setShowLeaveDialog(false);
@@ -131,7 +154,8 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
             if (res.status === 403) {
                 toast.error("Action Denied", { description: "You are the owner and can't leave." });
             } else if (res.ok) {
-                toast.success("Left successfully", { description: "You are no longer a member of this community." });
+                const data = await res.json().catch(() => ({}));
+                toast.success("Left successfully", { description: data.message || "You are no longer a member of this community." });
                 router.refresh(); // Flip isMember state back to false
             } else {
                 const errData = await res.json().catch(() => ({}));
@@ -182,7 +206,7 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                         <div className="flex flex-col pt-1">
                             <h1 className="text-[19px] font-bold text-white tracking-tight leading-none">{community.name}</h1>
                             <div className="flex items-center gap-1.5 text-[13px] text-white/50 mt-1.5">
-                                <span>{(community.member_count || 1240).toLocaleString()} members</span>
+                                <span>{(community.member_count || 0).toLocaleString()} members</span>
                                 {community.description && (
                                     <>
                                         <span className="opacity-30 text-[10px]">•</span>
@@ -224,18 +248,34 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                                         <AlertDialogHeader>
                                             <AlertDialogTitle>Leave Community</AlertDialogTitle>
                                             <AlertDialogDescription>
-                                                Are you absolutely sure you want to leave this community? You will lose access to member conversations and private posts.
+                                                {community.is_paid && leaveSubscriptionEnd ? (
+                                                    <>
+                                                        You will immediately lose access and your
+                                                        subscription will be cancelled with no refund.
+                                                    </>
+                                                ) : (
+                                                    "Are you absolutely sure you want to leave this community? You will lose access to member conversations and private posts."
+                                                )}
                                             </AlertDialogDescription>
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
-                                            <AlertDialogCancel disabled={isLeaving}>Cancel</AlertDialogCancel>
+                                            <AlertDialogCancel asChild>
+                                                <button
+                                                    onClick={() => setShowLeaveDialog(false)}
+                                                    className=""
+                                                    disabled={isLeaving}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </AlertDialogCancel>
+
                                             <AlertDialogAction
                                                 onClick={handleLeave}
                                                 disabled={isLeaving}
                                                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                             >
                                                 {isLeaving ? <Loader2 size={16} className="animate-spin mr-2" /> : null}
-                                                Leave
+                                                Leave and forfeit subscription   
                                             </AlertDialogAction>
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
@@ -249,8 +289,8 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                                         </button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end" className="w-48 border-white/10 bg-[#1c1c1c] rounded-xl">
-                                        <DropdownMenuItem className="text-red-400 focus:bg-red-500/10 focus:text-red-300 font-medium cursor-pointer py-2 rounded-lg" onSelect={(e) => { e.preventDefault(); setShowLeaveDialog(true); }}>
-                                            <LogOut size={16} className="mr-2" /> Leave Community
+                                        <DropdownMenuItem className="text-red-400 focus:bg-red-500/10 focus:text-red-300 font-medium cursor-pointer py-2 rounded-lg" onSelect={(e) => { e.preventDefault(); handlePrepareLeave(); }}>
+                                            {isPreparingLeave ? <Loader2 size={16} className="mr-2 animate-spin" /> : <LogOut size={16} className="mr-2" />} Leave Community
                                         </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
@@ -286,14 +326,14 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                                 ) : activeTab === "posts" ? (
                                     <div>
                                         {isMember &&
-                                            <div className="bg-[#1c1c1c] border border-white/10 rounded-xl p-3 mb-6 flex items-center gap-3 shadow-sm w-full transition-colors hover:border-white/20">
+                                            <div className="bg-[#1c1c1c] border border-white/5 rounded-xl p-3 mb-6 flex items-center gap-3 shadow-sm w-full transition-colors hover:border-white/20">
                                                 <CreatePostDialog community={community}>
                                                     <button className="w-10 h-10 rounded-full bg-[#111111] overflow-hidden flex items-center justify-center font-bold text-indigo-100/90 text-[11px] shrink-0 hover:opacity-80 transition-opacity border border-white/5">
                                                         ME
                                                     </button>
                                                 </CreatePostDialog>
                                                 <CreatePostDialog community={community}>
-                                                    <button className="flex-1 text-left bg-black hover:bg-black/80 transition-colors text-white/50 text-[14px] px-5 py-3 rounded-full outline-none ring-1 ring-white/5 focus:ring-white/20 truncate shadow-inner">
+                                                    <button className="flex-1 text-left  transition-colors text-white/50 text-[14px] px-5 py-3 ">
                                                         What's on your mind?
                                                     </button>
                                                 </CreatePostDialog>
@@ -305,7 +345,7 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                                                 {posts.map(post => <PostCard key={post.id} post={post} />)}
                                             </div>
                                         ) : (
-                                            <div className="p-12 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/20">
+                                            <div className="p-12 rounded-xl flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/20">
                                                 <MessageSquare className="h-10 w-10 opacity-30 mb-4" />
                                                 <h4 className="font-semibold text-foreground text-lg capitalize">No posts yet</h4>
                                                 <p className="text-sm max-w-xs mt-1">
@@ -369,11 +409,11 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
             </div>
 
             {/* Subscription Dialog */}
-            <SubscriptionDialog 
-                open={showSubscriptionModal} 
-                onOpenChange={setShowSubscriptionModal} 
-                community={community} 
-                subscriptionPlan={subscriptionPlan} 
+            <SubscriptionDialog
+                open={showSubscriptionModal}
+                onOpenChange={setShowSubscriptionModal}
+                community={community}
+                subscriptionPlan={subscriptionPlan}
             />
         </div>
     );
