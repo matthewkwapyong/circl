@@ -163,8 +163,16 @@ export function PostCard({ post }) {
 				{/* Header Sequence Strip */}
 				<div className="flex items-center justify-between mb-2">
 					<div className="flex items-center gap-2 text-sm">
-						<div className="w-6 h-6 rounded-full bg-indigo-500/80 border border-indigo-500/30 flex items-center justify-center text-[10px] font-bold text-white">
-							{post.author?.username.substring(0, 2).toUpperCase()}
+						<div className="w-6 h-6 rounded-full bg-indigo-500/80 border border-indigo-500/30 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden">
+							<img
+                                src={`https://pub-b4125e9bb502433a832d463d7a6f5ac9.r2.dev/profiles/${post.author_id}`}
+                                alt=""
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                    e.target.style.display = "none";
+                                    e.target.parentElement.innerText = post.author?.username?.substring(0, 2).toUpperCase() || "";
+                                }}
+                            />
 						</div>
 						<span className="font-semibold text-white/90 truncate max-w-[120px] sm:max-w-xs">
 							{post.author?.username}

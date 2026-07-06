@@ -207,7 +207,7 @@ export default function SinglePostClient({ communityId, postId }) {
 						<div className="flex items-center gap-3 group cursor-pointer w-fit">
 							<div className="w-8 h-8 rounded-full bg-[#f97316] overflow-hidden flex items-center justify-center text-[10px] font-bold text-[#F2F1ED] shrink-0 border border-[rgba(255,255,255,0.08)]">
 								<img
-									src="/placeholder-avatar.jpg"
+									src={`https://pub-b4125e9bb502433a832d463d7a6f5ac9.r2.dev/profiles/${post.author_id}`}
 									alt=""
 									className="w-full h-full object-cover"
 									onError={(e) => {
