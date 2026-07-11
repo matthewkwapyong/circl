@@ -25,14 +25,14 @@ export async function GET(req) {
 
 	cookieStore.set("access_token", tokens.access_token, {
 		httpOnly: true,
-		secure: true,
+		secure: process.env.NODE_ENV === "production",
 		sameSite: "strict",
 		path: "/", // Next.js server can read this anywhere
 		maxAge: 60 * 15, // 15 min
 	});
 	cookieStore.set("refresh_token", tokens.refresh_token, {
 		httpOnly: true,
-		secure: true,
+		secure: process.env.NODE_ENV === "production",
 		sameSite: "strict",
 		path: "/refresh", // only ever sent to this one endpoint
 		maxAge: 60 * 60 * 24 * 7, // 7 days
@@ -57,7 +57,7 @@ export async function DELETE() {
 
 	cookieStore.set("refresh_token", "", {
 		httpOnly: true,
-		secure: true,
+		secure: process.env.NODE_ENV === "production",
 		sameSite: "strict",
 		path: "/refresh", // only ever sent to this one endpoint
 		maxAge: 60 * 60 * 24 * 7, // 7 days

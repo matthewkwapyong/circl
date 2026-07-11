@@ -6,7 +6,8 @@ const PRIVATE_PATHS = ["/home", "/dashboard"];
 export default async function proxy(request) {
 	const { pathname } = request.nextUrl;
 	const cookieStore = await cookies();
-	const accessToken = cookieStore.get("access_token")?.value;
+
+	const accessToken = request.cookies.get("access_token")?.value || cookieStore.get("access_token")?.value;
 	const headers = new Headers(request.headers);
 	headers.set("x-pathname", request.nextUrl.pathname);
 
@@ -32,5 +33,5 @@ export default async function proxy(request) {
 
 // Routes Proxy should not run on
 export const config = {
-	matcher: ["/((?!api|!refresh|_next/static|_next/image|.*\\.png$).*)"],
+	matcher: ["/((?!api|refresh|_next/static|_next/image|.*\\.png$).*)"]
 };

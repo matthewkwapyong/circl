@@ -26,18 +26,17 @@ export async function Login(prevState, formData) {
 			return data;
 		}
 		const { access_token, refresh_token } = data;
-
 		cookieStore.set("access_token", access_token, {
 			httpOnly: true,
-			secure: true,
+			secure: process.env.NODE_ENV === "production",
 			sameSite: "strict",
 			path: "/", // Next.js server can read this anywhere
-			maxAge: 60 * 15, // 15 min
+			maxAge: 60 * 1, // 15 min
 		});
 
 		cookieStore.set("refresh_token", refresh_token, {
 			httpOnly: true,
-			secure: true,
+			secure: process.env.NODE_ENV === "production",
 			sameSite: "strict",
 			path: "/refresh", // only ever sent to this one endpoint
 			maxAge: 60 * 60 * 24 * 7, // 7 days
@@ -85,7 +84,7 @@ export async function signup(prevState, formData) {
 			const { access_token, refresh_token } = data;
 			cookieStore.set("access_token", access_token, {
 				httpOnly: true,
-				secure: true,
+				secure: process.env.NODE_ENV === "production",
 				sameSite: "strict",
 				path: "/", // Next.js server can read this anywhere
 				maxAge: 60 * 15, // 15 min
@@ -93,7 +92,7 @@ export async function signup(prevState, formData) {
 
 			cookieStore.set("refresh_token", refresh_token, {
 				httpOnly: true,
-				secure: true,
+				secure: process.env.NODE_ENV === "production",
 				sameSite: "strict",
 				path: "/refresh", // only ever sent to this one endpoint
 				maxAge: 60 * 60 * 24 * 7, // 7 days
