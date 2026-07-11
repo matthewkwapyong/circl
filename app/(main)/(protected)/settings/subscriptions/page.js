@@ -20,7 +20,7 @@ export default async function SubscriptionsPage() {
     }
 
     return (
-        <div className="p-8 max-w-4xl mx-auto w-full">
+        <div className=" max-w-4xl mx-auto w-full">
             <h1 className="text-3xl font-bold mb-8">My Subscriptions</h1>
 
             {error && (
