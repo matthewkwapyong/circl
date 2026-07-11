@@ -7,10 +7,14 @@ import {
 	ThumbsUp,
 	ThumbsDown,
 	MessageSquare,
+	Share,
 	Share2,
 	MoreHorizontal,
 	ChevronRight,
 	Loader2,
+	Heart,
+	Repeat,
+	Bookmark,
 } from "lucide-react";
 import { useCommunityStore } from "@/store/communityStore";
 import { useSessionStore } from "@/app/store/session";
@@ -34,8 +38,9 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Edit2, Trash2,  } from "lucide-react";
+import { Edit2, Trash2, } from "lucide-react";
 import { toast } from "sonner";
+import { UserHoverCard } from "../../../components/UserHoverCard";
 
 export default function SinglePostClient({ communityId, postId }) {
 	const router = useRouter();
@@ -67,7 +72,7 @@ export default function SinglePostClient({ communityId, postId }) {
 	const removePost = useCommunityStore((state) => state.removePost);
 
 	const handleDelete = async () => {
-		
+
 		try {
 			const slug = community?.slug || communityId;
 			const res = await apiFetchCommunity(`/community/posts/${slug}/${post.id}`, {
@@ -135,7 +140,7 @@ export default function SinglePostClient({ communityId, postId }) {
 			setUserLiked(prevUserVote);
 		} finally {
 			setVoting(false);
-		}	
+		}
 	};
 
 	if (isLoading) {
@@ -170,7 +175,7 @@ export default function SinglePostClient({ communityId, postId }) {
 				addSuffix: true,
 			});
 		}
-	} catch (e) {}
+	} catch (e) { }
 
 	const authorHandle = post?.author?.username
 		? post.author.username
@@ -179,7 +184,7 @@ export default function SinglePostClient({ communityId, postId }) {
 	const postType = post.post_type || "text";
 
 	return (
-		<div className="w-full min-h-screen bg-background text-foreground">
+		<div className="w-full min-h-screen  text-[#F2F1ED]">
 			{/* Context Breadcrumbs Array */}
 			<div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-2">
 				<div className="flex items-center text-[11px] font-medium text-white/40 tracking-wide uppercase group cursor-pointer w-fit">
@@ -198,13 +203,13 @@ export default function SinglePostClient({ communityId, postId }) {
 
 			{/* Post Wrapper Canvas */}
 			<div className="max-w-4xl mx-auto px-4 sm:px-6 pb-20 mt-4">
-				<div className="bg-[#1c1c1c] border border-white/5 rounded-xl p-6 sm:p-8 shadow-sm relative">
+				<div className="rounded-2xl p-6 sm:p-8 relative">
 					{/* Header Anchor Row */}
 					<div className="flex items-center justify-between mb-6">
-						<div className="flex items-center gap-3 text-sm group cursor-pointer w-fit">
-							<div className="w-8 h-8 rounded-full bg-[#f97316] overflow-hidden flex items-center justify-center text-[10px] font-bold text-white shadow-inner shrink-0">
+						<div className="flex items-center gap-3 group cursor-pointer w-fit">
+							<div className="w-8 h-8 rounded-full bg-[#f97316] overflow-hidden flex items-center justify-center text-[10px] font-bold text-[#F2F1ED] shrink-0 border border-[rgba(255,255,255,0.08)]">
 								<img
-									src="/placeholder-avatar.jpg"
+									src={`https://pub-b4125e9bb502433a832d463d7a6f5ac9.r2.dev/profiles/${post.author_id}`}
 									alt=""
 									className="w-full h-full object-cover"
 									onError={(e) => {
@@ -213,17 +218,19 @@ export default function SinglePostClient({ communityId, postId }) {
 									}}
 								/>
 							</div>
-							<div className="flex flex-col">
-								<div className="flex items-center gap-2">
-									<span className="font-semibold text-white/90 group-hover:underline">
-										{authorHandle}
-									</span>
-									<span className="text-white/30 text-xs">•</span>
-									<span className="text-[12px] font-medium text-white/40">
+							<div className="flex flex-col justify-center mt-1">
+								<div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#8B8B8F] font-medium">
+									<UserHoverCard userId={post?.author_id}>
+										<span className="text-[#F2F1ED] font-semibold group-hover:underline">
+											{authorHandle}
+										</span>
+									</UserHoverCard>
+									<span className="text-[rgba(255,255,255,0.06)] text-xs leading-none">•</span>
+									<span>
 										{relativeTime}
 									</span>
 									{post.updated_at && post.created_at !== post.updated_at && (
-										<span className="text-white/30 text-[11px] italic">
+										<span className="text-[#8B8B8F]/70 italic">
 											(edited)
 										</span>
 									)}
@@ -235,24 +242,24 @@ export default function SinglePostClient({ communityId, postId }) {
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
 									<button className="text-white/30 hover:text-white transition-colors p-2 -my-2 -mr-2 rounded-lg hover:bg-white/5">
-										< MoreHorizontal size={20} />
+										<MoreHorizontal size={20} />
 									</button>
 								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end" className="bg-[#1c1c1c] border-white/10 text-white">
+								<DropdownMenuContent align="end" className="bg-[#181818] border border-white/3 text-white rounded-2xl shadow-2xl shadow-black/80 min-w-[120px] p-1.5">
 									{isAuthor && (
-										<DropdownMenuItem 
+										<DropdownMenuItem
 											onClick={() => setUpdateOpen(true)}
-											className="hover:bg-white/10 cursor-pointer flex items-center gap-2 text-sm"
+											className="focus:bg-white/10 hover:bg-white/10 cursor-pointer flex items-center gap-4 text-[15px] font-bold px-4 py-3 rounded-xl transition-colors outline-none"
 										>
-											<Edit2 size={14} className="opacity-70" />
+											<Edit2 size={20} className="opacity-80" />
 											Edit Post
 										</DropdownMenuItem>
 									)}
-									<DropdownMenuItem 
+									<DropdownMenuItem
 										onClick={() => setDeleteDialogOpen(true)}
-										className="text-red-400 hover:bg-red-400/10 focus:text-red-400 cursor-pointer flex items-center gap-2 text-sm"
+										className="text-red-500 focus:text-red-500 focus:bg-red-500/10 hover:bg-red-500/10 cursor-pointer flex items-center gap-4 text-[15px] font-bold px-4 py-3 rounded-xl transition-colors outline-none"
 									>
-										<Trash2 size={14} className="opacity-70" />
+										<Trash2 size={20} className="opacity-80" />
 										Delete Post
 									</DropdownMenuItem>
 								</DropdownMenuContent>
@@ -261,14 +268,14 @@ export default function SinglePostClient({ communityId, postId }) {
 					</div>
 
 					{/* Content Payload Blocks */}
-					<div className="mb-8">
+					<div className="mb-6">
 						{post.title && (
-							<h1 className="text-2xl sm:text-[22px] font-bold text-white/90 leading-snug mb-4 tracking-tight">
+							<h1 className="text-3xl font-semibold text-[#F2F1ED] leading-snug mb-4 tracking-tight">
 								{post.title}
 							</h1>
 						)}
 						{post.body && (
-							<p className="text-[14px] leading-relaxed text-white/70 whitespace-pre-wrap">
+							<p className="text-[16px] leading-relaxed text-[#F2F1ED]/90 whitespace-pre-wrap">
 								{post.body}
 							</p>
 						)}
@@ -281,14 +288,14 @@ export default function SinglePostClient({ communityId, postId }) {
 								<div className="w-full rounded-xl overflow-hidden bg-[#0f0f0f] border border-white/5 shadow-inner">
 									<img
 										src={post.media[0].url}
-										className="w-full object-contain max-h-[700px]"
+										className="w-full object-contain max-h-[400px]"
 										alt="Post attachment"
 									/>
 								</div>
 							)}
 
 							{post.media.length === 2 && (
-								<div className="grid grid-cols-2 gap-3 w-full h-[400px] sm:h-[500px]">
+								<div className="grid grid-cols-2 gap-3 w-full h-[250px] sm:h-[350px]">
 									<div className="relative bg-[#0f0f0f] rounded-xl overflow-hidden shadow-inner border border-white/5">
 										<img
 											src={post.media[0].url}
@@ -306,7 +313,7 @@ export default function SinglePostClient({ communityId, postId }) {
 
 							{/* Triangular Stack Logic for exactly 3 attachments */}
 							{post.media.length === 3 && (
-								<div className="grid grid-cols-2 gap-3 w-full h-[500px] sm:h-[600px]">
+								<div className="grid grid-cols-2 gap-3 w-full h-[350px] sm:h-[450px]">
 									<div className="relative bg-[#0f0f0f] rounded-xl overflow-hidden row-span-2 shadow-inner border border-white/5 group cursor-zoom-in">
 										<img
 											src={post.media[0].url}
@@ -332,7 +339,7 @@ export default function SinglePostClient({ communityId, postId }) {
 							{post.media.length >= 4 && (
 								<div className="grid grid-cols-2 grid-rows-2 gap-3 w-full aspect-square sm:aspect-video cursor-zoom-in">
 									{post.media.slice(0, 4).map((img, idx) => (
-										<div 
+										<div
 											key={idx}
 											className="relative w-full h-full bg-[#0f0f0f] rounded-xl overflow-hidden shadow-inner border border-white/5 group"
 										>
@@ -378,43 +385,43 @@ export default function SinglePostClient({ communityId, postId }) {
 					)}
 
 					{/* Social Footprint Metric Action Bar */}
-					<div className="flex items-center gap-3 pt-6 pb-2 border-t border-white/5 mt-4">
-						<div className="flex items-center bg-white/5 hover:bg-white/10 transition-colors rounded-full border border-white/5 overflow-hidden">
-							<button
-								onClick={() => handleVote("like")}
-								disabled={voting}
-								className={`px-4 py-2 transition-colors flex items-center gap-2 text-sm font-semibold ${
-									userLiked
-										? "text-orange-400"
-										: "text-white/60 hover:text-orange-300"
-								}`}
-							>
-								<span>{likes}</span>
-								<ThumbsUp
+					<div className="flex items-center gap-6 py-4 mt-8 border-y border-[rgba(255,255,255,0.06)] text-[#8B8B8F] font-medium text-[14px]">
+						<button
+							className={`flex items-center gap-2 group transition-colors ${userLiked ? "text-[#F9F3E9]" : "hover:text-[#F9F3E9]"}`}
+							onClick={() => handleVote("like")}
+							disabled={voting}
+						>
+							<div className="p-1.5 rounded-full group-hover:bg-red-400/10 transition-colors transition-colors">
+								<Heart
 									size={18}
-									className={userLiked ? "fill-orange-400/20" : ""}
+									stroke={userLiked ? "none" : "currentColor"}
+									className={`transition-colors ${userLiked ? "fill-red-400" : ""}`}
 								/>
+							</div>
+							<span>{likes}</span>
+						</button>
+
+						<button
+							className="flex items-center gap-2 hover:text-[#F2F1ED] transition-colors"
+						>
+							<MessageSquare size={18} strokeWidth={1.5} className="opacity-80" />
+							<span>{post.comment_count || 0} comments</span>
+						</button>
+
+						<div className="flex items-center gap-4 ml-auto">
+							<button
+								className="flex items-center gap-2 hover:text-[#F2F1ED] transition-colors"
+							>
+								<Bookmark size={18} strokeWidth={1.5} className="opacity-80" />
 							</button>
-							{/* <div className="w-[1px] h-4 bg-white/10"></div>
-                            <button
-                                onClick={() => handleVote('dislike')}
-                                disabled={voting}
-                                className={`px-4 py-2 transition-colors flex items-center gap-2 text-sm font-semibold ${
-                                    userVote === 'dislike' ? 'text-indigo-400' : 'text-white/60 hover:text-indigo-300'
-                                }`}
-                            >
-                                <span>{dislikes}</span>
-                                <ThumbsDown size={18} className={userVote === 'dislike' ? 'fill-indigo-400/20' : ''} />
-                            </button>*/}
+
+							<button
+								className="flex items-center gap-2 hover:text-[#F2F1ED] transition-colors"
+							>
+								<Share2 size={18} strokeWidth={1.5} className="opacity-80" />
+								<span>Share</span>
+							</button>
 						</div>
-
-						<button className="flex items-center gap-2 bg-white/5 hover:bg-white/10 transition-colors rounded-full border border-white/5 px-4 py-1.5 text-xs font-semibold text-white/60 hover:text-white">
-							<MessageSquare size={16} /> 12 comments
-						</button>
-
-						<button className="flex items-center gap-2 bg-white/5 hover:bg-white/10 transition-colors rounded-full border border-white/5 px-4 py-1.5 text-xs font-semibold text-white/60 hover:text-white ml-auto sm:ml-0">
-							<Share2 size={16} /> share
-						</button>
 					</div>
 				</div>
 
@@ -428,7 +435,7 @@ export default function SinglePostClient({ communityId, postId }) {
 				</div>
 			</div>
 
-			<UpdatePostDialog 
+			<UpdatePostDialog
 				post={post}
 				open={updateOpen}
 				setOpen={setUpdateOpen}
@@ -436,7 +443,7 @@ export default function SinglePostClient({ communityId, postId }) {
 			/>
 
 			<AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-				<AlertDialogContent className="bg-[#1c1c1c] border-white/10 text-white">
+				<AlertDialogContent className="bg-[#1c1c1c] border border-white/10 rounded-2xl text-white">
 					<AlertDialogHeader>
 						<AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
 						<AlertDialogDescription className="text-white/50">
@@ -445,10 +452,10 @@ export default function SinglePostClient({ communityId, postId }) {
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel className="bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white">Cancel</AlertDialogCancel>
-						<AlertDialogAction 
+						<AlertDialogCancel className="bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-white rounded-xl">Cancel</AlertDialogCancel>
+						<AlertDialogAction
 							onClick={handleDelete}
-							className="bg-red-500 text-white hover:bg-red-600 border-none"
+							className="bg-red-500 text-white hover:bg-red-600 border-none rounded-xl"
 						>
 							Delete
 						</AlertDialogAction>

@@ -15,13 +15,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2, CheckCircle2, ArrowRight } from "lucide-react";
 import { resolveBankAccount, requestWithdrawal } from "./actions";
 
 const NIGERIAN_BANKS = [
@@ -36,13 +36,13 @@ const NIGERIAN_BANKS = [
     { code: "100033", name: "Palmpay" },
 ];
 
-export default function WithdrawalModal({ availableBalance }) {
+export default function WithdrawalModal({ availableBalance, children }) {
     const [isOpen, setIsOpen] = useState(false);
     const [amount, setAmount] = useState("");
     const [bankCode, setBankCode] = useState("");
     const [accountNumber, setAccountNumber] = useState("");
     const [accountName, setAccountName] = useState("");
-    
+
     const [isVerifying, setIsVerifying] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [verifyError, setVerifyError] = useState("");
@@ -51,11 +51,11 @@ export default function WithdrawalModal({ availableBalance }) {
 
     const handleVerifyAccount = async () => {
         if (!bankCode || accountNumber.length !== 10) return;
-        
+
         setVerifyError("");
         setAccountName("");
         setIsVerifying(true);
-        
+
         try {
             const res = await resolveBankAccount(bankCode, accountNumber);
             setAccountName(res.data.account_name);
@@ -71,7 +71,7 @@ export default function WithdrawalModal({ availableBalance }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        
+
         const numAmount = parseFloat(amount);
         if (numAmount <= 0 || numAmount > availableBalance) {
             toast.error("Invalid withdrawal amount.");
@@ -93,13 +93,13 @@ export default function WithdrawalModal({ availableBalance }) {
             });
             toast.success("Withdrawal requested successfully!");
             setIsOpen(false);
-            
+
             // Reset form
             setAmount("");
             setBankCode("");
             setAccountNumber("");
             setAccountName("");
-            
+
             router.refresh();
         } catch (err) {
             toast.error(err.message || "Failed to process withdrawal.");
@@ -115,59 +115,68 @@ export default function WithdrawalModal({ availableBalance }) {
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button>Request Withdrawal</Button>
+                {children || <button className="flex-1 sm:flex-none rounded-full bg-[#e6e2db] hover:bg-[#d6d2cb] text-black font-medium px-6 py-2.5 shadow-sm border border-transparent transition-colors text-sm">Withdraw</button>}
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle>Request Withdrawal</DialogTitle>
-                    <DialogDescription>
-                        Withdraw funds from your wallet to your local bank account.
-                        Available Balance: <strong>{availableFormatted}</strong>
+            <DialogContent className="sm:max-w-[525px] bg-[#111111] border-transparent rounded-2xl p-8 ">
+                <DialogHeader className="mb-4">
+                    <DialogTitle className="text-3xl  text-white tracking-tight">Request Withdrawal</DialogTitle>
+                    <DialogDescription className="text-sm text-[#8B8B8F] mt-1.5">
+                        Securely transfer funds to your verified account.
                     </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-4 py-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="amount">Amount (NGN)</Label>
-                        <Input
-                            id="amount"
-                            type="number"
-                            min="100"
-                            max={availableBalance}
-                            step="0.01"
-                            placeholder="Enter amount"
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
-                            required
-                        />
+                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                    <label className="block">
+                        <div className="mb-1.5 flex items-center justify-between text-[12.5px] ">
+                            <span>Amount (NGN)</span>
+                        </div>
+                        <div className="relative">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2  text-[13px] font-medium">NGN</span>
+                            <Input
+                                id="amount"
+                                type="number"
+                                min="100"
+                                max={availableBalance}
+                                step="0.01"
+                                placeholder="0.00"
+                                value={amount}
+                                onChange={(e) => setAmount(e.target.value)}
+                                required
+                                className="h-11 w-full rounded-md border border-border bg-[#1c1c1c] px-3 pl-12 text-[14.5px] focus:border-border-strong focus:outline-none"
+                            />
+                        </div>
                         {amount > availableBalance && (
-                            <p className="text-xs text-destructive">Amount exceeds available balance.</p>
+                            <div className="mt-1.5 text-[12px] text-red-400">Amount exceeds available balance.</div>
                         )}
-                    </div>
+                    </label>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="bank">Bank</Label>
+                    <label className="block">
+                        <div className="mb-1.5 flex items-center justify-between text-[12.5px] ">
+                            <span>Select Bank</span>
+                        </div>
                         <Select value={bankCode} onValueChange={(val) => { setBankCode(val); setAccountName(""); setVerifyError(""); }}>
-                            <SelectTrigger id="bank">
-                                <SelectValue placeholder="Select Bank" />
+                            <SelectTrigger id="bank" className="h-11 w-full rounded-md border border-border bg-[#1c1c1c] px-3 text-[14.5px]focus:border-border-strong focus:outline-none focus:ring-0">
+                                <SelectValue placeholder="Choose financial institution" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="border-border bg-[#1c1c1c]">
                                 {NIGERIAN_BANKS.map((bank) => (
-                                    <SelectItem key={bank.code} value={bank.code}>
+                                    <SelectItem key={bank.code} value={bank.code} className="focus:bg-surface-elevated cursor-pointer">
                                         {bank.name}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
-                    </div>
+                    </label>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="account_number">Account Number</Label>
-                        <div className="flex gap-2">
+                    <label className="block">
+                        <div className="mb-1.5 flex items-center justify-between text-[12.5px] ">
+                            <span>Account Number</span>
+                        </div>
+                        <div className="relative flex items-center">
                             <Input
                                 id="account_number"
                                 type="text"
                                 maxLength={10}
-                                placeholder="10 digit account number"
+                                placeholder="0000000000"
                                 value={accountNumber}
                                 onChange={(e) => {
                                     setAccountNumber(e.target.value.replace(/\D/g, ''));
@@ -175,36 +184,54 @@ export default function WithdrawalModal({ availableBalance }) {
                                     setVerifyError("");
                                 }}
                                 required
+                                className="h-11 w-full rounded-md border border-border bg-[#1c1c1c] px-3 pr-24 text-[14.5px]  focus:border-border-strong focus:outline-none"
                             />
-                            <Button 
-                                type="button" 
-                                variant="secondary" 
+                            <button
+                                type="button"
                                 onClick={handleVerifyAccount}
                                 disabled={!bankCode || accountNumber.length !== 10 || isVerifying}
+                                className="absolute right-1.5 h-8 rounded-md bg-cream/10 px-3 text-[12px] font-medium hover:bg-cream/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center"
                             >
-                                {isVerifying && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                Verify
-                            </Button>
+                                {isVerifying ? <Loader2 className="h-3 w-3 animate-spin" /> : "Verify"}
+                            </button>
                         </div>
-                        {verifyError && <p className="text-xs text-destructive">{verifyError}</p>}
-                    </div>
+                        {verifyError && <div className="mt-1.5 text-[12px] text-red-400">{verifyError}</div>}
+                    </label>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="account_name">Account Name</Label>
-                        <Input
-                            id="account_name"
-                            type="text"
-                            value={accountName}
-                            readOnly
-                            placeholder="Resolved automatically"
-                            className="bg-muted"
-                        />
-                    </div>
+                    {accountName && (
+                        <label className="block">
+                            <div className="mb-1.5 flex items-center justify-between text-[12.5px]">
+                                <span>Account Name</span>
+                            </div>
+                            <div className="relative flex items-center">
+                                <Input
+                                    id="account_name"
+                                    type="text"
+                                    value={accountName || "..."}
+                                    readOnly
+                                    placeholder=""
+                                    className={`h-11 w-full rounded-md border border-border bg-[#1c1c1c] px-3 pr-10 text-[14.5px] font-medium  focus:outline-none cursor-default ${!accountName && 'opacity-0'}`}
+                                />
+                                {accountName && (
+                                    <CheckCircle2 size={16} className="absolute right-3 text-sage" />
+                                )}
+                            </div>
+                        </label>
+                    )}
 
-                    <Button type="submit" className="w-full mt-4" disabled={!isValid}>
-                        {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Submit Request
-                    </Button>
+                    <div className="pt-2">
+                        <button
+                            type="submit"
+                            className="w-full h-12 rounded-2xl bg-white hover:bg-white/90 text-black text-[11px] font-bold uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={!isValid}
+                        >
+                            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Request"}
+                        </button>
+
+                        <p className="mt-4 text-center text-[12px] text-cream-soft">
+                            Withdrawals are typically processed within 24 hours.
+                        </p>
+                    </div>
                 </form>
             </DialogContent>
         </Dialog>

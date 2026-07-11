@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Inter, Newsreader } from "next/font/google";
+import { Geist, Geist_Mono, Inter, Newsreader, Noto_Serif } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provide";
 import { verifySession } from "@/lib/session";
@@ -13,10 +13,14 @@ const geistMono = Geist_Mono({
 	variable: "--font-geist-mono",
 	subsets: ["latin"],
 });
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const newsReader = Newsreader({
 	subsets: ["latin"],
-	variable: "--font-news-reader",
+	variable: "--font-newsreader",
+});
+const notoSerif = Noto_Serif({
+	subsets: ["latin"],
+	variable: "--font-notoserif",
 });
 
 export const metadata = {
@@ -28,9 +32,7 @@ export default async function RootLayout({ children }) {
 	return (
 		<html lang="en">
 			<body
-				// className={` ${newsReader.className} antialiased`}
-				className={` ${inter.className} antialipased`}
-			// className={` ${geistSans.className} antialiased`}
+				className={` ${inter.variable} ${newsReader.variable} ${notoSerif.variable} antialiased bg-background text-foreground`}
 			>
 				<ThemeProvider
 					attribute="class"

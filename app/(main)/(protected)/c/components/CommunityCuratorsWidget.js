@@ -47,7 +47,7 @@ export function CommunityCuratorsWidget({ community }) {
     if (curators.length === 0) return null;
 
     return (
-        <div className="bg-[#1c1c1c] border border-white/5 rounded-xl p-5 shadow-sm mt-2">
+        <div className="bg-[#1c1c1c] border border-white/5 rounded-2xl p-5 shadow-sm mt-2">
             <h3 className="text-[11px] font-bold text-white/40 uppercase tracking-widest mb-4">Curators</h3>
             
             <div className="flex flex-col gap-4">

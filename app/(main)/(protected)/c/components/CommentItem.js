@@ -10,6 +10,7 @@ import {
 	Reply,
 	Trash2,
 	ChevronDown,
+	Heart
 } from "lucide-react";
 import { useSessionStore } from "@/app/store/session";
 import {
@@ -35,6 +36,7 @@ export function CommentItem({
 	communitySlug,
 	postId,
 	onDeleteSuccess,
+	deletehandler
 }) {
 	// const authUser = useAuthStore((state) => state.user);
 	const authUser = useSessionStore((state) => state.user);
@@ -172,27 +174,64 @@ export function CommentItem({
 	return (
 		<div className="flex flex-col gap-3 py-4">
 			<div className="flex gap-3">
-				{/* Avatar */}
-				<div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-white/10 bg-zinc-800 flex items-center justify-center text-[10px] font-bold text-white uppercase">
-					{/* Simplified avatar for now */}
-					{comment?.author.username?.substring(0, 2) || "U"}
+				<div className="w-8 h-8 rounded-full bg-indigo-500/80 border border-indigo-500/30 flex items-center justify-center text-[11px] font-bold text-white overflow-hidden shrink-0 mt-0.5">
+					<img
+						src={`https://pub-b4125e9bb502433a832d463d7a6f5ac9.r2.dev/profiles/${comment.author_id}`}
+						alt=""
+						className="w-full h-full object-cover"
+						onError={(e) => {
+							e.target.style.display = "none";
+							e.target.parentElement.innerText = comment.author?.username?.substring(0, 2).toUpperCase() || "";
+						}}
+					/>
 				</div>
 
 				<div className="flex-1 flex flex-col gap-1">
 					{/* Header */}
 					<div className="flex items-center gap-2 text-xs">
-						<span className="font-semibold text-white/90">
+						<span className="font-semibold text-[#F2F1ED]">
 							{comment.author.username ||
 								`user_${comment.author_id.substring(0, 8)}`}
 						</span>
-						<span className="text-white/30">•</span>
-						<span className="text-white/40">{relativeTime}</span>
+						<span className="text-[rgba(255,255,255,0.06)] leading-none">•</span>
+						<span className="text-[#8B8B8F]">{relativeTime}</span>
+
+						{(isAuthor || isAdmin) && !comment.is_deleted && (
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<button className="text-white/40 hover:text-white transition-colors p-1 ml-auto">
+										<MoreHorizontal size={16} />
+									</button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent
+									align="end"
+									className="bg-[#181818] border border-white/10 text-white rounded-2xl shadow-2xl shadow-black/80 min-w-[120px] p-1.5"
+								>
+									{isAuthor && (
+										<DropdownMenuItem
+											onClick={() => setIsEditing(true)}
+											className="focus:bg-white/10 hover:bg-white/10 cursor-pointer flex items-center gap-3 text-[14px] font-bold px-3 py-2.5 rounded-xl transition-colors outline-none"
+										>
+											<Edit2 size={18} className="opacity-80" />
+											Edit Comment
+										</DropdownMenuItem>
+									)}
+									<DropdownMenuItem
+										onClick={() => deletehandler(comment.id)}
+										className="text-red-500 focus:text-red-500 focus:bg-red-500/10 hover:bg-red-500/10 cursor-pointer flex items-center gap-3 text-[14px] font-bold px-3 py-2.5 rounded-xl transition-colors outline-none"
+									>
+										<Trash2 size={18} className="opacity-80" />
+										Delete Comment
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						)}
 					</div>
 
 					{/* Body */}
-					<div className="text-[14px] leading-relaxed text-white/80 whitespace-pre-wrap">
+					<div className="text-[14px] leading-relaxed text-[#F2F1ED]/90 whitespace-pre-wrap">
 						{comment.is_deleted ? (
-							<span className="italic text-white/30">[Comment deleted]</span>
+							<span className="italic text-[#8B8B8F]/70">[Comment deleted]</span>
 						) : isEditing ? (
 							<div className="mt-1">
 								<CommentInput
@@ -209,67 +248,38 @@ export function CommentItem({
 					</div>
 
 					{/* Actions */}
-					<div className="flex items-center gap-4 mt-1 text-white/50 text-[12px] font-medium transition-colors">
-						<div className="flex items-center gap-0.5">
-							<button
-								onClick={() => handleVote("like")}
-								disabled={voting}
-								className={`flex items-center gap-1.5 hover:bg-white/5 px-2 py-1 rounded transition-colors ${userLiked ? "text-orange-400" : "hover:text-white/80"}`}
-							>
-								<span>{likes}</span>
-								<ThumbsUp
-									size={14}
-									className={userLiked ? "fill-orange-400/20" : ""}
-								/>
-							</button>
-							{/* <button
-                                onClick={() => handleVote('dislike')}
-                                disabled={voting}
-                                className={`flex items-center gap-1.5 hover:bg-white/5 px-2 py-1 rounded transition-colors ${userVote === 'dislike' ? 'text-indigo-400' : 'hover:text-white/80'}`}
-                            >
-                                <span>{dislikes}</span>
-                                <ThumbsDown size={14} className={userVote === 'dislike' ? 'fill-indigo-400/20' : ''} />
-                            </button>*/}
-						</div>
+					<div className="flex items-center gap-4 mt-1 text-[#8B8B8F] text-[13px] font-medium transition-colors">
+						<button
+							onClick={() => handleVote("like")}
+							disabled={voting}
+							className={`flex items-center gap-1.5 transition-colors ${userLiked ? "text-[#F9F3E9]" : "hover:text-[#F9F3E9]"}`}
+						>
+							<Heart
+								size={18}
+								stroke={userLiked ? "none" : "currentColor"}
+								className={`transition-colors ${userLiked ? "fill-red-400" : ""}`}
+							/>
+							<span>{likes}</span>
+						</button>
 
 						<button
 							onClick={() => setIsReplying(!isReplying)}
-							className="flex items-center gap-1.5 hover:text-white/80 transition-colors"
+							className="hover:text-[#F9F3E9] transition-colors"
 						>
-							<Reply size={14} />
 							Reply
 						</button>
 
-						{(isAuthor || isAdmin) && !comment.is_deleted && (
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
-									<button className="p-1 hover:text-white/80 transition-colors ml-auto">
-										<MoreHorizontal size={14} />
-									</button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent
-									align="end"
-									className="bg-[#1c1c1c] border-white/10 text-white"
-								>
-									{isAuthor && (
-										<DropdownMenuItem
-											onClick={() => setIsEditing(true)}
-											className="hover:bg-white/10 cursor-pointer flex items-center gap-2"
-										>
-											<Edit2 size={14} className="opacity-70" />
-											Edit
-										</DropdownMenuItem>
-									)}
-									<DropdownMenuItem
-										onClick={handleDelete}
-										className="text-red-400 focus:text-red-400 focus:bg-red-400/10 cursor-pointer flex items-center gap-2"
-									>
-										<Trash2 size={14} className="opacity-70" />
-										Delete
-									</DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenu>
+						{comment.child_count > 0 && (
+							<button
+								onClick={toggleReplies}
+								className="hover:text-[#F2F1ED] transition-colors flex items-center gap-1.5"
+							>
+								<span>·</span>
+								<span>{comment.child_count} replies</span>
+							</button>
 						)}
+
+
 					</div>
 
 					{/* Reply Input */}
@@ -277,7 +287,7 @@ export function CommentItem({
 						<div className="mt-3">
 							<CommentInput
 								autoFocus
-								placeholder={`Replying to ${comment.author_username}...`}
+								placeholder={`Replying to ${comment.author.username}...`}
 								submitLabel="Reply"
 								onSubmit={handleReplySubmit}
 								onCancel={() => setIsReplying(false)}
@@ -285,25 +295,9 @@ export function CommentItem({
 						</div>
 					)}
 
-					{/* Toggle Replies (if child comments exist) */}
-					{comment.child_count > 0 && (
-						<button
-							onClick={toggleReplies}
-							className="flex items-center gap-2 mt-2 text-[12px] font-bold text-indigo-400 hover:text-indigo-300 transition-colors w-fit"
-						>
-							<ChevronDown
-								size={14}
-								className={`transform transition-transform ${showReplies ? "rotate-180" : ""}`}
-							/>
-							{showReplies
-								? `Hide ${comment.child_count} replies`
-								: `Show ${comment.child_count} replies`}
-						</button>
-					)}
-
 					{/* Replies List */}
 					{showReplies && (
-						<div className="mt-2 border-l-2 border-white/5 pl-4 sm:pl-6 flex flex-col">
+						<div className="mt-2 border-l-2 border-[rgba(255,255,255,0.06)] pl-4 sm:pl-6 flex flex-col">
 							{replies.map((reply) => (
 								<CommentItem
 									key={reply.id}

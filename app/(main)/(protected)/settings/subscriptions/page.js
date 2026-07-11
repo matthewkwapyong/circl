@@ -20,7 +20,7 @@ export default async function SubscriptionsPage() {
     }
 
     return (
-        <div className="p-8 max-w-4xl mx-auto w-full">
+        <div className=" max-w-4xl mx-auto w-full">
             <h1 className="text-3xl font-bold mb-8">My Subscriptions</h1>
 
             {error && (
@@ -64,15 +64,18 @@ export default async function SubscriptionsPage() {
                         }
 
                         return (
-                            <Card key={sub.id}>
-                                <CardHeader className="flex flex-row items-center justify-between pb-4 border-b">
+                            <Card key={sub.id} className={"border border-white/5"}>
+                                <CardHeader className="flex flex-row items-center justify-between pb-1 ">
                                     <div>
-                                        <CardTitle className="text-xl">{sub.community_name}</CardTitle>
-                                        <CardDescription className="mt-1">{sub.plan_name || 'Standard Plan'}</CardDescription>
+                                        {/* <CardTitle className="text-2xl">{sub.community_name}</CardTitle> */}
+                                        <CardDescription className="mt-1 text-xl">{sub.plan_name || 'Standard Plan'}</CardDescription>
                                     </div>
-                                    <Badge variant={badgeVariant} className={`capitalize ${badgeClasses}`}>
+                                    <div className=" capitalize flex items-center justify-center rounded  h-6 bg-[#73efa582] px-3  shadow-2xl shadow-black/80">
                                         {sub.status.replace("_", " ")}
-                                    </Badge>
+                                    </div>
+                                    {/* <Badge variant={badgeVariant} className={`capitalize ${badgeClasses}`}>
+                                        {sub.status.replace("_", " ")}
+                                    </Badge> */}
                                 </CardHeader>
                                 <CardContent className="pt-6">
                                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">

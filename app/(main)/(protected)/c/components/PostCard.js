@@ -5,11 +5,13 @@ import {
 	ThumbsUp,
 	ThumbsDown,
 	MessageSquare,
+	Share,
 	Share2,
 	MoreHorizontal,
 	Link as LinkIcon,
 	Image as ImageIcon,
-	Heart
+	Heart,
+	Repeat
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { apiFetch, apiFetchCommunity } from "@/lib/api";
@@ -47,6 +49,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Edit2, Trash2 } from "lucide-react";
+import { UserHoverCard } from "./UserHoverCard";
 
 export function PostCard({ post }) {
 	const router = useRouter();
@@ -152,7 +155,7 @@ export function PostCard({ post }) {
 	const postType = post.post_type || "text";
 
 	return (
-		<div className="flex bg-[#1c1c1c]rounded-xl overflow-hidden hover:border-white/20 transition-colors p-3 pr-4 shadow-sm mb-4">
+		<div className="flex  overflow-hidden  border-b border-[rgba(255,255,255,0.06)] transition-colors p-3 pr-4 mb-4">
 			{/* Right Column: Content Payload Pipeline */}
 			<div
 				onClick={() => router.push(`/c/${post.slug}/p/${post.id}`)}
@@ -161,12 +164,22 @@ export function PostCard({ post }) {
 				{/* Header Sequence Strip */}
 				<div className="flex items-center justify-between mb-2">
 					<div className="flex items-center gap-2 text-sm">
-						<div className="w-6 h-6 rounded-full bg-indigo-500/80 border border-indigo-500/30 flex items-center justify-center text-[10px] font-bold text-white">
-							{post.author?.username.substring(0, 2).toUpperCase()}
+						<div className="w-6 h-6 rounded-full bg-indigo-500/80 border border-indigo-500/30 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden">
+							<img
+								src={`https://pub-b4125e9bb502433a832d463d7a6f5ac9.r2.dev/profiles/${post.author_id}`}
+								alt=""
+								className="w-full h-full object-cover"
+								onError={(e) => {
+									e.target.style.display = "none";
+									e.target.parentElement.innerText = post.author?.username?.substring(0, 2).toUpperCase() || "";
+								}}
+							/>
 						</div>
-						<span className="font-semibold text-white/90 truncate max-w-[120px] sm:max-w-xs">
-							{post.author?.username}
-						</span>
+						<UserHoverCard userId={post?.author_id}>
+							<span className="font-semibold text-white/90 truncate max-w-[120px] sm:max-w-xs hover:underline cursor-pointer">
+								{post.author?.username}
+							</span>
+						</UserHoverCard>
 						<span className="text-white/40 text-xs">•</span>
 						<span className="text-white/40 text-xs">{relativeTime}</span>
 						{post.updated_at && post.created_at !== post.updated_at && (
@@ -187,21 +200,21 @@ export function PostCard({ post }) {
 										<MoreHorizontal size={18} />
 									</button>
 								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end" className="bg-[#1c1c1c] border-white/10 text-white">
+								<DropdownMenuContent align="end" className="bg-[#181818] border border-white/10 text-white rounded-2xl shadow-2xl shadow-black/80 min-w-[120px] p-1.5">
 									{isAuthor && (
 										<DropdownMenuItem
 											onClick={(e) => { e.stopPropagation(); setUpdateOpen(true); }}
-											className="hover:bg-white/10 cursor-pointer flex items-center gap-2 text-sm"
+											className="focus:bg-white/10 hover:bg-white/10 cursor-pointer flex items-center gap-4 text-[15px] font-bold px-4 py-3 rounded-xl transition-colors outline-none"
 										>
-											<Edit2 size={14} className="opacity-70" />
-											Edit Post
+											<Edit2 size={20} className="opacity-80" />
+											Edit Posts
 										</DropdownMenuItem>
 									)}
 									<DropdownMenuItem
 										onClick={(e) => { e.stopPropagation(); setDeleteDialogOpen(true); }}
-										className="text-red-400 hover:bg-red-400/10 focus:text-red-400 cursor-pointer flex items-center gap-2 text-sm"
+										className="text-red-500 focus:text-red-500 focus:bg-red-500/10 hover:bg-red-500/10 cursor-pointer flex items-center gap-4 text-[15px] font-bold px-4 py-3 rounded-xl transition-colors outline-none"
 									>
-										<Trash2 size={14} className="opacity-70" />
+										<Trash2 size={20} className="opacity-80" />
 										Delete Post
 									</DropdownMenuItem>
 								</DropdownMenuContent>
@@ -228,7 +241,7 @@ export function PostCard({ post }) {
 				{postType === "link" && (
 					<div
 						onClick={(e) => e.stopPropagation()}
-						className="mt-2 flex flex-col border border-white/10 rounded-xl overflow-hidden bg-[#181818] cursor-pointer hover:border-white/20 transition-all max-w-3xl"
+						className="mt-2 flex flex-col border border-white/10 rounded-2xl overflow-hidden bg-[#181818] cursor-pointer hover:border-white/20 transition-all max-w-3xl"
 					>
 						{/* Generic OpenGraph Block Mask (Grey preview plane) */}
 						<div className="h-44 w-full bg-[#111111] border-b border-white/5 flex items-center justify-center relative group">
@@ -245,73 +258,58 @@ export function PostCard({ post }) {
 								{post.title || post.link_url || "Link Destination"}
 							</h3>
 							<p className="text-[13px] text-white/50 mt-1 line-clamp-1">
-								Click to navigate to the external resource automatically mapped
-								to this block...
+								Click to navigate to the external resource.
 							</p>
 						</div>
 					</div>
 				)}
+				{/* {post.body && (
+					<div className="text-[14px] text-white/70 leading-relaxed max-w-none whitespace-pre-wrap mt-3">
+						{post.body}
+					</div>
+				)} */}
 
 				{/* Native Image Grid Media Mosaic Framework */}
 				{postType === "image" && post.media && post.media.length > 0 && (
-					<div className="mt-2 space-y-3">
-						{/* Flex Mosaic Structure */}
-						<div className="w-full max-w-3xl border border-white/5 rounded-xl overflow-hidden bg-[#111111]">
-							{/* Single Layout Payload */}
-							{post.media.length === 1 && (
-								<div
-									onClick={(e) => openCarousel(e, 0)}
-									className="w-full max-h-[500px] bg-[#0f0f0f] flex relative items-center justify-center cursor-zoom-in"
-								>
-									<img
-										src={post.media[0].url}
-										className="w-full max-h-[500px] object-contain"
-										alt="Image representation 1"
-									/>
-								</div>
-							)}
+					<>
+						{/* Body Segment (Standard Text Post Configuration) */}
+						{postType === "text" && post.body && (
+							<div className="text-[14px] text-white/70 leading-relaxed max-w-none whitespace-pre-wrap">
+								{post.body}
+							</div>
+						)}
 
-							{/* Dual Image Structural Block */}
-							{post.media.length === 2 && (
-								<div className="grid grid-cols-2 gap-[2px] bg-black w-full max-h-[400px] aspect-video cursor-zoom-in">
+						<div className="mt-2 space-y-3">
+							{/* Flex Mosaic Structure */}
+							<div className="w-full max-w-3xl border border-white/5 rounded-2xl overflow-hidden bg-[#111111]">
+								{/* Single Layout Payload */}
+								{post.media.length === 1 && (
 									<div
-										className="relative w-full h-full bg-[#0f0f0f]"
 										onClick={(e) => openCarousel(e, 0)}
+										className="w-full max-h-[500px] bg-[#0f0f0f] flex relative items-center justify-center cursor-zoom-in"
 									>
 										<img
 											src={post.media[0].url}
-											className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
+											className="w-full max-h-[500px] object-contain"
+											alt="Image representation 1"
 										/>
 									</div>
-									<div
-										className="relative w-full h-full bg-[#0f0f0f]"
-										onClick={(e) => openCarousel(e, 1)}
-									>
-										<img
-											src={post.media[1].url}
-											className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
-										/>
-									</div>
-								</div>
-							)}
+								)}
 
-							{/* Triangular Stack Logic Layout for exactly 3 attachments */}
-							{post.media.length === 3 && (
-								<div className="flex flex-col gap-[2px] bg-black w-full min-h-[300px] cursor-zoom-in">
-									{/* Primary Node Frame */}
-									<div
-										className="w-full relative bg-[#0f0f0f] aspect-[2/1]"
-										onClick={(e) => openCarousel(e, 0)}
-									>
-										<img
-											src={post.media[0].url}
-											className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
-										/>
-									</div>
-									{/* Binary Split Footer Frame */}
-									<div className="flex w-full gap-[2px] aspect-[4/1]">
+								{/* Dual Image Structural Block */}
+								{post.media.length === 2 && (
+									<div className="grid grid-cols-2 gap-[2px] bg-black w-full max-h-[400px] aspect-video cursor-zoom-in">
 										<div
-											className="w-1/2 relative bg-[#0f0f0f]"
+											className="relative w-full h-full bg-[#0f0f0f]"
+											onClick={(e) => openCarousel(e, 0)}
+										>
+											<img
+												src={post.media[0].url}
+												className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
+											/>
+										</div>
+										<div
+											className="relative w-full h-full bg-[#0f0f0f]"
 											onClick={(e) => openCarousel(e, 1)}
 										>
 											<img
@@ -319,101 +317,121 @@ export function PostCard({ post }) {
 												className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
 											/>
 										</div>
+									</div>
+								)}
+
+
+								{/* Triangular Stack Logic Layout for exactly 3 attachments */}
+								{post.media.length === 3 && (
+									<div className="flex flex-col gap-[2px] bg-black w-full min-h-[300px] cursor-zoom-in">
+										{/* Primary Node Frame */}
 										<div
-											className="w-1/2 relative bg-[#0f0f0f]"
-											onClick={(e) => openCarousel(e, 2)}
+											className="w-full relative bg-[#0f0f0f] aspect-[2/1]"
+											onClick={(e) => openCarousel(e, 0)}
 										>
 											<img
-												src={post.media[2].url}
+												src={post.media[0].url}
 												className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
 											/>
+										</div>
+										{/* Binary Split Footer Frame */}
+										<div className="flex w-full gap-[2px] aspect-[4/1]">
+											<div
+												className="w-1/2 relative bg-[#0f0f0f]"
+												onClick={(e) => openCarousel(e, 1)}
+											>
+												<img
+													src={post.media[1].url}
+													className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
+												/>
+											</div>
+											<div
+												className="w-1/2 relative bg-[#0f0f0f]"
+												onClick={(e) => openCarousel(e, 2)}
+											>
+												<img
+													src={post.media[2].url}
+													className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
+												/>
+											</div>
 										</div>
 									</div>
-								</div>
-							)}
+								)}
 
-							{/* 2x2 Mosaic Grid for 4 or more attachments */}
-							{post.media.length >= 4 && (
-								<div className="grid grid-cols-2 grid-rows-2 gap-[2px] bg-black w-full aspect-square sm:aspect-video cursor-zoom-in">
-									{post.media.slice(0, 4).map((img, idx) => (
-										<div
-											key={idx}
-											className="relative w-full h-full bg-[#0f0f0f] overflow-hidden"
-											onClick={(e) => openCarousel(e, idx)}
-										>
-											<img
-												src={img.url}
-												className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
-											/>
-											{/* Masking overlay text for N extensions (on the 4th item) */}
-											{idx === 3 && post.media.length > 4 && (
-												<div className="absolute inset-0 bg-black/60 flex items-center justify-center backdrop-blur-[2px]">
-													<span className="text-white font-bold text-lg tracking-wide hover:scale-105 transition-transform">
-														+{post.media.length - 4} more
-													</span>
-												</div>
-											)}
-										</div>
-									))}
-								</div>
-							)}
-						</div>
-
-						{/* Drop textual property physically beneath the media array matrix */}
-						{post.body && (
-							<div className="text-[14px] text-white/70 leading-relaxed max-w-none whitespace-pre-wrap mt-3">
-								{post.body}
+								{/* 2x2 Mosaic Grid for 4 or more attachments */}
+								{post.media.length >= 4 && (
+									<div className="grid grid-cols-2 grid-rows-2 gap-[2px] bg-black w-full aspect-square sm:aspect-video cursor-zoom-in">
+										{post.media.slice(0, 4).map((img, idx) => (
+											<div
+												key={idx}
+												className="relative w-full h-full bg-[#0f0f0f] overflow-hidden"
+												onClick={(e) => openCarousel(e, idx)}
+											>
+												<img
+													src={img.url}
+													className="absolute inset-0 w-full h-full object-cover hover:opacity-90 transition-opacity"
+												/>
+												{/* Masking overlay text for N extensions (on the 4th item) */}
+												{idx === 3 && post.media.length > 4 && (
+													<div className="absolute inset-0 bg-black/60 flex items-center justify-center backdrop-blur-[2px]">
+														<span className="text-white font-bold text-lg tracking-wide hover:scale-105 transition-transform">
+															+{post.media.length - 4} more
+														</span>
+													</div>
+												)}
+											</div>
+										))}
+									</div>
+								)}
 							</div>
-						)}
-					</div>
+
+							{/* Drop textual property physically beneath the media array matrix */}
+
+						</div>
+					</>
+
+
+
 				)}
 
 				{/* Dynamic Metrics Footer Strip Row */}
-				<div className="flex items-center gap-1 mt-auto text-white/50 font-semibold text-[13px] tracking-wide">
-					<div className="flex items-center gap-0.5 mr-2">
-						<button
-							className={`flex items-center gap-1.5 hover:bg-white/10 px-2 py-1.5 rounded-lg transition-colors ${userLiked ? "text-red-400" : "hover:text-white/80"}`}
-							onClick={(e) => toggle_post_vote(e, "like")}
-							disabled={voting}
-						>
+				<div className="flex items-center gap-4 sm:gap-6 mt-auto text-white/50 font-medium text-[13px] pt-2">
+					<button
+						className={`flex items-center gap-2 group transition-colors ${userLiked ? "text-red-400" : "hover:text-red-400"}`}
+						onClick={(e) => toggle_post_vote(e, "like")}
+						disabled={voting}
+					>
+						<div className="p-1.5 rounded-full group-hover:bg-red-400/10 transition-colors">
 							<Heart
-								size={16}
-								className={
-									userLiked ? "fill-red-400/20" : "opacity-80"
-								}
+								size={18}
+								className={`transition-colors ${userLiked ? "fill-red-400" : ""}`}
 							/>
-							<span>{likes}</span>
-						</button>
-						{/* <button
-							className={`flex items-center gap-1.5 hover:bg-white/10 px-2 py-1.5 rounded-lg transition-colors ${userVote === "dislike" ? "text-indigo-400" : "hover:text-white/80"}`}
-							onClick={(e) => toggle_post_vote(e, "dislike")}
-							disabled={voting}
-						>
-							<span>{dislikes}</span>
-							<ThumbsDown
-								size={16}
-								className={
-									userVote === "dislike" ? "fill-indigo-400/20" : "opacity-80"
-								}
-							/>
-						</button>*/}
-					</div>
+						</div>
+						<span>{likes}</span>
+					</button>
 
 					<button
-						className="flex items-center gap-2 hover:bg-white/10 px-2 py-1.5 rounded-lg transition-colors"
+						className="flex items-center gap-2 hover:text-white/80 transition-colors group"
 						onClick={(e) => e.stopPropagation()}
 					>
-						<MessageSquare size={16} className="opacity-80" />
-						{post.comment_count || 0}
+						<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
+							<MessageSquare size={18} />
+						</div>
+						<span>{post.comment_count || 0}</span>
 					</button>
+
+
+
 					<button
-						className="flex items-center gap-2 hover:bg-white/10 px-2 py-1.5 rounded-lg transition-colors ml-1"
+						className="flex items-center gap-2 hover:text-white/80 transition-colors group"
 						onClick={(e) => e.stopPropagation()}
 					>
-						<Share2 size={16} className="opacity-80" />
-						share
+						<div className="p-1.5 rounded-full group-hover:bg-white/10 transition-colors">
+							<Share size={18} />
+						</div>
 					</button>
 				</div>
+
 			</div>
 
 			{/* Hidden Structural Carousel Full-Screen Map */}
@@ -460,7 +478,7 @@ export function PostCard({ post }) {
 			/>
 
 			<AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-				<AlertDialogContent className="bg-[#1c1c1c] border-white/10 text-white">
+				<AlertDialogContent className="bg-[#1c1c1c] border border-white/10 rounded-2xl text-white">
 					<AlertDialogHeader>
 						<AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
 						<AlertDialogDescription className="text-white/50">
@@ -469,10 +487,10 @@ export function PostCard({ post }) {
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel className="bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white">Cancel</AlertDialogCancel>
+						<AlertDialogCancel className="bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-white rounded-xl">Cancel</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={handleDelete}
-							className="bg-red-500 text-white hover:bg-red-600 border-none"
+							className="bg-red-500 text-white hover:bg-red-600 border-none rounded-xl"
 						>
 							Delete
 						</AlertDialogAction>

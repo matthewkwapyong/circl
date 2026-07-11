@@ -5,14 +5,19 @@ export const useCommunityStore = create((set, get) => ({
     // State
     community: null,
     posts: [],
+    members: [],
     nextCursor: null,
+    membersNextCursor: null,
     isLoading: false,
     isFetchingPosts: false,
+    isFetchingMembers: false,
+    isFetchingMoreMembers: false,
     
     // Synchronous Context Dispatches
     hydrateCommunity: (communityData) => set({ community: communityData }),
     
     setPosts: (postsData) => set({ posts: postsData }),
+    setMembers: (membersData) => set({ members: membersData }),
     
     addPost: (post) => set((state) => ({ 
         posts: [post, ...state.posts] 
@@ -29,6 +34,13 @@ export const useCommunityStore = create((set, get) => ({
     })),
     unlikePost: (postId) => set((state) => ({
         posts: state.posts.map((p) => p.id === postId ? { ...p, is_liked: false } : p)
+    })),
+
+    removeMember: (memberUserId) => set((state) => ({
+        members: state.members.filter((m) => m.user_id !== memberUserId)
+    })),
+    updateMemberRole: (memberUserId, newRole) => set((state) => ({
+        members: state.members.map((m) => m.user_id === memberUserId ? { ...m, role: newRole } : m)
     })),
     
     // Asynchronous Restful Sequences
@@ -91,6 +103,45 @@ export const useCommunityStore = create((set, get) => ({
         } catch (err) {
             console.error("Failed to fetch single post:", err);
             return null;
+        }
+    },
+
+    fetchMembers: async (communityId) => {
+        set({ isFetchingMembers: true });
+        try {
+            const res = await apiFetchCommunity(`/community/${communityId}/members?limit=20`);
+            if (res.ok) {
+                const data = await res.json();
+                set({ 
+                    members: data.data || [], 
+                    membersNextCursor: data.next_cursor || null 
+                });
+            }
+        } catch (err) {
+            console.error("Failed to fetch initial members:", err);
+        } finally {
+            set({ isFetchingMembers: false });
+        }
+    },
+
+    fetchMoreMembers: async (communityId) => {
+        const { membersNextCursor, isFetchingMoreMembers, members } = get();
+        if (!membersNextCursor || isFetchingMoreMembers) return;
+        
+        set({ isFetchingMoreMembers: true });
+        try {
+            const res = await apiFetchCommunity(`/community/${communityId}/members?limit=20&cursor=${membersNextCursor}`);
+            if (res.ok) {
+                const data = await res.json();
+                set({ 
+                    members: [...members, ...(data.data || [])], 
+                    membersNextCursor: data.next_cursor || null 
+                });
+            }
+        } catch (err) {
+            console.error("Failed to load more members:", err);
+        } finally {
+            set({ isFetchingMoreMembers: false });
         }
     }
 }));

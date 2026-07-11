@@ -21,7 +21,6 @@ export default async function CommunityPage({ params }) {
                 "Cookie": cookie || ""
             }
         });
-        console.log(res)
         if (!res.ok) {
             if (res.status === 404) {
                 return notFound();

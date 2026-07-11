@@ -40,11 +40,12 @@ export default function CancelSubscriptionDialog({ subscription }) {
     return (
         <AlertDialog>
             <AlertDialogTrigger asChild>
-                <Button variant="outline" size="sm" className="text-destructive border-destructive hover:bg-destructive/10">
+                <Button  size="sm" className="text-destructive border-destructive hover:bg-destructive/10 h-10 bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:text-white rounded-xl">
+                        
                     Cancel Subscription
                 </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
+            <AlertDialogContent className=" shadow-2xl shadow-black/80">
                 <AlertDialogHeader>
                     <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                     <AlertDialogDescription>

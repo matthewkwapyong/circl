@@ -12,7 +12,6 @@ export  function SignupForm({ onSwitchToLogin }) {
 
   const handleSubmit = e => {
     e.preventDefault()
-    console.log("Signup:", { email, username, password })
   }
 
   return (

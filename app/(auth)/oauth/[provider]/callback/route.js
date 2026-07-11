@@ -19,25 +19,47 @@ export async function GET(request, { params }) {
 	const response = await internalFetch(
 		`${process.env.BACKEND_URL}/auth/oauth/${provider}/callback?${contructed_query}`,
 	);
+	console.log(response)
 	if (!response.ok) {
 		return redirect("/login");
 	}
-	const { access_token, refresh_token } = await response.json();
-	const cookieStore = await cookies();
-	cookieStore.set("access_token", access_token, {
+	const data = await response.json();
+	const { access_token, refresh_token } = data
+	const responseRedirect = NextResponse.redirect(new URL("/home", request.url));
+	responseRedirect.cookies.set(
+		"access_token", access_token, {
 		httpOnly: true,
-		secure: true,
-		sameSite: "strict",
+		secure: process.env.NODE_ENV === "production",
+		sameSite: "lax",
 		path: "/", // Next.js server can read this anywhere
 		maxAge: 60 * 15, // 15 min
-	});
-
-	cookieStore.set("refresh_token", refresh_token, {
+	}
+	)
+	responseRedirect.cookies.set(
+		"refresh_token", refresh_token, {
 		httpOnly: true,
-		secure: true,
-		sameSite: "strict",
+		secure: process.env.NODE_ENV === "production",
+		sameSite: "lax",
 		path: "/refresh", // only ever sent to this one endpoint
 		maxAge: 60 * 60 * 24 * 7, // 7 days
-	});
-	redirect("/home");
+	}
+	)
+	return responseRedirect
+	// const cookieStore = await cookies();
+	// cookieStore.set("access_token", access_token, {
+	// 	httpOnly: true,
+	// 	secure: false,
+	// 	sameSite: "strict",
+	// 	path: "/", // Next.js server can read this anywhere
+	// 	maxAge: 60 * 15, // 15 min
+	// });
+
+	// cookieStore.set("refresh_token", refresh_token, {
+	// 	httpOnly: true,
+	// 	secure: false,
+	// 	sameSite: "strict",
+	// 	path: "/refresh", // only ever sent to this one endpoint
+	// 	maxAge: 60 * 60 * 24 * 7, // 7 days
+	// });
+	// return redirect("/home");
 }

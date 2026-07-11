@@ -16,62 +16,34 @@ import {
     DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
+import { useCommunityStore } from "@/store/communityStore";
 
 export function Members({ community }) {
-    const [members, setMembers] = useState([]);
-    const [nextCursor, setNextCursor] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const {
+        members,
+        membersNextCursor: nextCursor,
+        isFetchingMembers: isLoading,
+        isFetchingMoreMembers: isLoadingMore,
+        fetchMembers,
+        fetchMoreMembers,
+        removeMember,
+        updateMemberRole
+    } = useCommunityStore();
+    
     const [filter, setFilter] = useState("all");
 
     const currentUserRole = community?.role || 'member';
     const isCurrentUserOwner = currentUserRole === 'owner';
     const isCurrentUserModerator = currentUserRole === 'moderator' || currentUserRole === 'admin';
 
-    const fetchMembers = async (cursor = null) => {
-        try {
-            const params = new URLSearchParams();
-            params.set("limit", "20");
-            if (cursor) {
-                params.set("cursor", cursor);
-            }
-
-            // Based on user spelling: /community/{id}/members (fallback to memebers if it was a literal API endpoint)
-            const res = await apiFetchCommunity(`/community/${community.id}/members?${params.toString()}`);
-            if (res.ok) {
-                const data = await res.json();
-                if (cursor) {
-                    setMembers((prev) => [...prev, ...(data.data || [])]);
-                } else {
-                    setMembers(data.data || []);
-                }
-                setNextCursor(data.next_cursor || null);
-            } else {
-                // If it 404s due to spelling "memebers", gracefully fallback error
-                if (res.status === 404) {
-                    toast.error("Endpoint Not Found", { description: "Could not find the members endpoint." });
-                } else {
-                    toast.error("Failed to load members", { description: "The server responded with an error." });
-                }
-            }
-        } catch (err) {
-            console.error("Failed to fetch members", err);
-            toast.error("Network Error", { description: "Could not load members." });
-        } finally {
-            setIsLoading(false);
-            setIsLoadingMore(false);
-        }
-    };
-
     useEffect(() => {
-        setIsLoading(true);
-        fetchMembers();
+        if (members.length === 0 && !isLoading) {
+            fetchMembers(community.id);
+        }
     }, [community.id]);
 
     const handleLoadMore = () => {
-        if (!nextCursor || isLoadingMore) return;
-        setIsLoadingMore(true);
-        fetchMembers(nextCursor);
+        fetchMoreMembers(community.id);
     };
 
     const handleRemoveMember = async (memberUserId) => {
@@ -82,7 +54,7 @@ export function Members({ community }) {
             });
             if (res.ok) {
                 toast.success("Member Removed", { description: "The member has been removed from the community." });
-                setMembers(prev => prev.filter(m => m.user_id !== memberUserId));
+                removeMember(memberUserId);
             } else {
                 const errData = await res.json().catch(() => ({}));
                 toast.error("Action Failed", { description: errData.message || "Failed to remove member." });
@@ -104,7 +76,7 @@ export function Members({ community }) {
             });
             if (res.ok) {
                 toast.success("Role Updated", { description: `The member's role has been changed to ${newRole}.` });
-                setMembers(prev => prev.map(m => m.user_id === memberUserId ? { ...m, role: newRole } : m));
+                updateMemberRole(memberUserId, newRole);
             } else {
                 const errData = await res.json().catch(() => ({}));
                 toast.error("Action Failed", { description: errData.message || "Failed to change role." });
@@ -200,7 +172,7 @@ export function Members({ community }) {
                     }
 
                     return (
-                        <div key={member.user_id} className="flex items-center p-4 border border-border rounded-xl bg-card gap-4 shadow-sm hover:border-primary/20 transition-colors">
+                        <div key={member.user_id} className="flex items-center p-4 border border-border rounded-2xl  bg-card gap-4 shadow-sm hover:border-primary/20 transition-colors">
                             <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center shrink-0">
                                 <Image src={member.avatar_url} alt={member.username} width={48} height={48} className="rounded-full" />
                                 {/* <User className="text-muted-foreground w-6 h-6" /> */}
@@ -230,11 +202,11 @@ export function Members({ community }) {
                                         <DropdownMenuTrigger className="h-9 w-9 flex items-center justify-center rounded-lg border border-transparent hover:border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all outline-none focus:ring-2 focus:ring-primary/50">
                                             <MoreVertical size={18} />
                                         </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end" className="w-56 border-border rounded-xl shadow-lg">
+                                        <DropdownMenuContent align="end" className="w-56 border-border rounded-2xl shadow-lg">
                                             {member.state === 'pending' && (
                                                 <>
                                                     <DropdownMenuItem 
-                                                        className="text-green-600 focus:bg-green-500/10 focus:text-green-700 font-medium cursor-pointer py-2.5 rounded-lg"
+                                                        className="text-green-600 focus:bg-green-500/10 focus:text-green-700 font-medium cursor-pointer py-2.5 rounded-2xl"
                                                         onClick={() => handleAcceptRequest(member.user_id)}
                                                     >
                                                         <UserCheck size={16} className="mr-2.5" />
@@ -247,12 +219,12 @@ export function Members({ community }) {
                                             {isCurrentUserOwner && (
                                                 <>
                                                     <DropdownMenuSub>
-                                                        <DropdownMenuSubTrigger className="py-2.5 rounded-lg cursor-pointer font-medium">
+                                                        <DropdownMenuSubTrigger className="py-2.5 rounded-2xl cursor-pointer font-medium">
                                                             <Shield size={16} className="mr-2" />
                                                             Change Role
                                                         </DropdownMenuSubTrigger>
                                                         <DropdownMenuPortal>
-                                                            <DropdownMenuSubContent className="rounded-xl border-border shadow-lg">
+                                                            <DropdownMenuSubContent className="rounded-2xl border-border shadow-lg">
                                                                 {isTargetModerator ? (
                                                                     <DropdownMenuItem className="py-2.5 rounded-lg cursor-pointer font-medium" onClick={() => handleChangeRole(member.user_id, "member")}>
                                                                         Change to Member
