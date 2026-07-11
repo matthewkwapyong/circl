@@ -9,6 +9,7 @@ import {
     markAllNotificationsRead 
 } from "@/lib/api";
 import { useNotificationStore } from "@/store/notificationStore";
+import { parseV2Notification, getNotificationLink } from "@/lib/notification-v2";
 import Link from "next/link";
 
 export default function NotificationsClient() {
@@ -27,10 +28,11 @@ export default function NotificationsClient() {
             const res = await fetchNotifications(cursor);
             if (res.ok) {
                 const data = await res.json();
+                const parsedData = data.data.map(parseV2Notification);
                 if (cursor) {
-                    setNotifications(prev => [...prev, ...data.data]);
+                    setNotifications(prev => [...prev, ...parsedData]);
                 } else {
-                    setNotifications(data.data);
+                    setNotifications(parsedData);
                 }
                 setNextCursor(data.next_cursor);
             }
@@ -99,15 +101,7 @@ export default function NotificationsClient() {
         }
     };
 
-    const getNotificationLink = (notification) => {
-        if (notification.entity_type === "post" && notification.community_id) {
-            return `/c/${notification.community_id}/p/${notification.entity_id}`;
-        }
-        if (notification.community_id) {
-            return `/c/${notification.community_id}`;
-        }
-        return "#";
-    };
+
 
     if (isLoading) {
         return (
@@ -179,7 +173,7 @@ export default function NotificationsClient() {
                 onClick={() => {
                     if (isUnread) handleMarkAsRead(notification.id);
                 }}
-                className={`relative px-5 py-6 transition-colors group flex items-start gap-5 rounded-none ${isUnread ? 'bg-[#141414]' : 'hover:bg-white/[0.02]'}`}
+                className={`relative px-5 py-6 transition-colors group flex items-start rounded-2xl gap-5 ${isUnread ? 'bg-[#2425228a]' : 'hover:bg-white/[0.02]'}`}
             >
                 {/* Unread Indicator Dot */}
                 {isUnread && (
@@ -223,7 +217,7 @@ export default function NotificationsClient() {
     const grouped = groupNotifications(notifications);
 
     return (
-        <div className="w-full min-h-screen bg-[#111111] text-foreground pb-20 font-sans">
+        <div className="w-full min-h-screentext-foreground pb-20 font-sans">
             <div className="max-w-4xl mx-auto px-4 sm:px-8 py-12">
                 
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
@@ -250,11 +244,11 @@ export default function NotificationsClient() {
                         <h3 className="text-lg text-[#d4c8b8] mb-1 font-medium">No notifications yet</h3>
                     </div>
                 ) : (
-                    <div className="flex flex-col pb-8">
+                    <div className="flex flex-col pb-8 gap-3">
                         {grouped.today.length > 0 && (
                             <>
                                 <SectionHeader title="Today" />
-                                <div className="flex flex-col">
+                                <div className="flex flex-col gap-3">
                                     {grouped.today.map(renderNotificationItem)}
                                 </div>
                             </>
@@ -263,7 +257,7 @@ export default function NotificationsClient() {
                         {grouped.thisWeek.length > 0 && (
                             <>
                                 <SectionHeader title="This Week" />
-                                <div className="flex flex-col">
+                                <div className="flex flex-col gap-3">
                                     {grouped.thisWeek.map(renderNotificationItem)}
                                 </div>
                             </>
@@ -272,7 +266,7 @@ export default function NotificationsClient() {
                         {grouped.earlier.length > 0 && (
                             <>
                                 <SectionHeader title="Earlier" />
-                                <div className="flex flex-col">
+                                <div className="flex flex-col gap-3">
                                     {grouped.earlier.map(renderNotificationItem)}
                                 </div>
                             </>

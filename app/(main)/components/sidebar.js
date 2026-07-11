@@ -1,50 +1,34 @@
 "use client";
-import {
-	Sidebar,
-	SidebarContent,
-	SidebarFooter,
-	SidebarGroup,
-	SidebarHeader,
-	SidebarMenuButton,
-	SidebarMenu,
-	SidebarMenuItem,
-	SidebarGroupLabel,
-	SidebarGroupContent,
-	SidebarMenuSub,
-	SidebarMenuSubItem,
-	SidebarMenuSubButton,
-} from "@/components/ui/sidebar";
-import React, { useEffect, useState } from "react";
-import { apiFetchCommunity } from "@/lib/api";
+import React, { useEffect } from "react";
 import { useUserCommunitiesStore } from "@/store/userCommunitiesStore";
 import {
-	Collapsible,
-	CollapsibleTrigger,
-	CollapsibleContent,
-} from "@/components/ui/collapsible";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { ChevronDown, LogOut, Wind } from "lucide-react";
-import { clearSession } from "@/lib/session";
-import { LogIn, Plus, Users, Menu, Bookmark, HelpCircle, Wallet, CreditCard } from "lucide-react";
-import { redirect } from "next/navigation";
+	Home,
+	Compass,
+	Bell,
+	Wallet,
+	Settings,
+	LogOut,
+	Plus,
+	User,
+} from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Sidebar } from "@/components/ui/sidebar";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function AppSidebar() {
+	const pathname = usePathname();
+	const ismobile = useIsMobile()
+	const { joinedCommunities, fetchJoinedCommunities, hydrated } = useUserCommunitiesStore();
+
 	const logout = async () => {
 		try {
-			const res = await fetch("/refresh", { method: "DELETE" });
-			window.location = "/login"
-			// redirect("/login");
+			await fetch("/refresh", { method: "DELETE" });
+			window.location = "/login";
 		} catch (e) {
 			console.error("Failed to logout", e);
 		}
 	};
-
-	const { joinedCommunities, fetchJoinedCommunities, hydrated } = useUserCommunitiesStore();
 
 	useEffect(() => {
 		if (!hydrated) {
@@ -52,124 +36,118 @@ export function AppSidebar() {
 		}
 	}, [fetchJoinedCommunities, hydrated]);
 
-	// Mock data for the Help collapsible section
-	const helpItems = [
-		{ title: "Getting Started", url: "#" },
-		{ title: "FAQ", url: "#" },
-		{ title: "Contact Support", url: "#" },
-		{ title: "Report a Bug", url: "#" },
-	];
-	const actionItems = [
-		{ title: "Create Community", url: "/create-community", icon: Users },
-		{ title: "My Subscriptions", url: "/account/subscriptions", icon: CreditCard },
-		{ title: "Wallet", url: "/wallet", icon: Wallet },
-	];
+	const item = (to, label, icon, active) => (
+		<Link
+			key={to}
+			href={to}
+			className={`flex items-center gap-3 rounded-md px-3 py-2 text-[14px] ${active ?? (pathname === to || (to === "/" && pathname === "/home"))
+					? "bg-white/5 text-white"
+					: "text-white/60 hover:bg-white/5 hover:text-white"
+				}`}
+		>
+			{icon}
+			{label}
+		</Link>
+	);
 
+	const colors = ["#CBA88A", "#729B63", "#7BA380", "#E8A341", "#8C9BB3"];
 	return (
-		<Sidebar variant="" className="!border-r-0 !top-16 !h-[calc(100svh-4rem)]">
+		<Sidebar
+		
+			// className="hidden w-[14rem] shrink-0 border-none py-10 px-8 lg:py-6 lg:pr-4 lg:px-5 lg:block !top-16 !h-[calc(100svh-4rem)]"
+			// className="!border-r-0 !top-16 !h-[calc(100svh-4rem)] bg-background"
+			className={`hidden w-[16rem] shrink-0 border-r border-[#332f30] py-6 lg:block !top-16 !h-[calc(100svh-4rem)] px-5`}
 
-			<SidebarContent className="px-3">
-				<SidebarGroup>
-					<SidebarGroupLabel className="text-[11px] font-bold text-white/30 tracking-[0.1em] uppercase px-3 mb-4">
-						Your Communities
-					</SidebarGroupLabel>
-					<SidebarGroupContent>
-						<SidebarMenu className="gap-1.5">
-							{joinedCommunities?.map((community) => (
-								<SidebarMenuItem key={community.community_id}>
-									<SidebarMenuButton
-										asChild
-										className="rounded-lg transition-all duration-200 h-[42px] px-3 text-white/60 hover:bg-white/5 hover:text-white group"
-									>
-										<Link href={`/c/${community.community_slug}`} className="flex items-center gap-3 w-full">
-											<img src={community?.community_avatar_url} onError={(e) => { e.target.style.display = "none"; e.target.parentElement.innerText = community.community_name.substring(0, 2).toUpperCase(); }} alt="" className="w-5 h-5 rounded-md object-cover shrink-0" />
+		>
+			<div className={`flex flex-col h-full overflow-hidden ${ismobile ? "p-3" : ""}`}>
+				<nav className="flex flex-col gap-0.5 shrink-0">
+					{item("/", "Home", <Home className="h-4 w-4" />)}
+					{item("/explore", "Explore", <Compass className="h-4 w-4" />)}
+					{item("/notifications", "Notifications", <Bell className="h-4 w-4" />)}
+					{item("/wallet", "Wallet", <Wallet className="h-4 w-4" />)}
+					{item("/settings", "Settings", <Settings className="h-4 w-4" />)}
+				</nav>
 
-											<span className="text-[14px] font-medium truncate tracking-wide">
-												{community.community_name}
-											</span>
-										</Link>
-									</SidebarMenuButton>
-								</SidebarMenuItem>
-							))}
-							{joinedCommunities.length === 0 && (
-								<div className="px-3 py-2 text-[12px] text-white/20 italic font-medium">
-									No joined communities
-								</div>
-							)}
-						</SidebarMenu>
-					</SidebarGroupContent>
-				</SidebarGroup>
-
-				<SidebarGroup>
-					<SidebarMenu className="gap-2">
-						{actionItems?.map((item) => (
-							<SideBar_Item
-								key={item.title}
-								item={item}
-
-							/>
-						))}
-						{/* <SideBar_Item item={{ title: "Communities", url: "/communities", icon: Users }}  /> */}
-						{/* <SideBar_Item
-							item={{ title: "Join Community", url: "/join", icon: LogIn }}
-						/> */}
-					</SidebarMenu>
-				</SidebarGroup>
-			</SidebarContent>
-			<SidebarFooter className="pb-6 px-5">
-				<SidebarMenu>
-					<SidebarMenuItem>
-						<SidebarMenuButton
-							asChild
-							className="rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors h-14 px-3 cursor-pointer"
-							onClick={logout}
+				<div className="mt-8 px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/40 shrink-0">
+					Your communities
+				</div>
+				<div 
+					className="mt-2 flex flex-col gap-0.5 overflow-y-auto pr-2 pb-4 max-h-[290px] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent"
+					style={{ scrollbarWidth: "thin" }}
+				>
+					{joinedCommunities?.map((c, index) => {
+					const fallbackColor = colors[index % colors.length];
+					return (
+						<Link
+							key={c.community_slug}
+							href={`/c/${c.community_slug}`}
+							className="group flex items-center gap-3 rounded-md px-3 py-2 text-[14px] text-white/60 hover:bg-white/5 hover:text-white"
 						>
-							<div className="flex items-center gap-5 w-full">
-								<LogOut className="w-[26px] h-[26px] stroke-[2px]" />
-								<span className="text-[16px] font-semibold">Log Out</span>
-							</div>
-						</SidebarMenuButton>
-					</SidebarMenuItem>
-				</SidebarMenu>
-			</SidebarFooter>
+							<span
+								className="h-5 w-5 rounded-full overflow-hidden flex items-center justify-center shrink-0"
+								style={{ background: fallbackColor }}
+							>
+								<img
+									src={c.community_avatar_url}
+									onError={(e) => {
+										e.target.style.display = "none";
+									}}
+									alt=""
+									className="w-full h-full object-cover"
+								/>
+							</span>
+							<span className="truncate">{c.community_name}</span>
+						</Link>
+					);
+				})}
+				{joinedCommunities?.length === 0 && (
+					<div className="px-3 py-2 text-[13px] text-white/30 italic font-medium">
+						No joined communities
+					</div>
+				)}
+			</div>
+
+				<Link
+					href="/create-community"
+					className="mt-2 flex items-center gap-2 rounded-md border border-dashed border-white/20 px-3 py-2 text-sm text-white/60 hover:border-white/40 hover:text-white transition-colors shrink-0 mb-4"
+				>
+					<Plus className="h-4 w-4" /> Create a community
+				</Link>
+
+				<button
+					onClick={logout}
+					className="mt-auto flex items-center gap-2 rounded-md px-3 py-2 text-sm text-white/40 hover:bg-white/5 hover:text-white/80 transition-colors shrink-0 mb-2 w-full text-left"
+				>
+					<LogOut className="h-4 w-4" />
+					Sign out
+				</button>
+			</div>
 		</Sidebar>
 	);
 }
 
-function SideBar_Item({ collapsed, isActive, item }) {
+export function BottomTabs() {
+	const pathname = usePathname();
+	const tab = (to, label, icon) => (
+		<Link
+			key={to}
+			href={to}
+			className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${pathname === to || (to === "/" && pathname === "/home")
+					? "text-white"
+					: "text-white/40"
+				}`}
+		>
+			{icon}
+			{label}
+		</Link>
+	);
 	return (
-		<Tooltip>
-			<TooltipTrigger asChild>
-				<SidebarMenuItem key={item.title}>
-					<SidebarMenuButton
-						isActive={isActive}
-						asChild
-						className={`
-							rounded-lg transition-all duration-200 h-[52px] px-3
-							${isActive
-								? "text-primary bg-primary/10"
-								: "text-muted-foreground hover:bg-muted hover:text-foreground"
-							}
-						`}
-					>
-						<Link href={item.url} className="flex items-center gap-5">
-							<item.icon
-								className={`w-[26px] h-[26px] ${isActive ? "stroke-[2.5px]" : "stroke-[2px]"}`}
-							/>
-							<span
-								className={`text-[16px] tracking-wide ${isActive ? "font-bold" : "font-semibold"}`}
-							>
-								{item.title}
-							</span>
-						</Link>
-					</SidebarMenuButton>
-				</SidebarMenuItem>
-			</TooltipTrigger>
-			{collapsed && (
-				<TooltipContent side="right">
-					<p>{item.title}</p>
-				</TooltipContent>
-			)}
-		</Tooltip>
+		<nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/10 bg-background/95 backdrop-blur lg:hidden pb-safe">
+			{tab("/", "Home", <Home className="h-5 w-5" />)}
+			{tab("/explore", "Explore", <Compass className="h-5 w-5" />)}
+			{tab("/notifications", "Alerts", <Bell className="h-5 w-5" />)}
+			{tab("/wallet", "Wallet", <Wallet className="h-5 w-5" />)}
+			{tab("/settings", "Settings", <Settings className="h-5 w-5" />)}
+		</nav>
 	);
 }

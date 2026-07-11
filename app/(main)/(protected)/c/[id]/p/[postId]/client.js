@@ -14,6 +14,7 @@ import {
 	Loader2,
 	Heart,
 	Repeat,
+	Bookmark,
 } from "lucide-react";
 import { useCommunityStore } from "@/store/communityStore";
 import { useSessionStore } from "@/app/store/session";
@@ -37,8 +38,9 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Edit2, Trash2,  } from "lucide-react";
+import { Edit2, Trash2, } from "lucide-react";
 import { toast } from "sonner";
+import { UserHoverCard } from "../../../components/UserHoverCard";
 
 export default function SinglePostClient({ communityId, postId }) {
 	const router = useRouter();
@@ -173,7 +175,7 @@ export default function SinglePostClient({ communityId, postId }) {
 				addSuffix: true,
 			});
 		}
-	} catch (e) {}
+	} catch (e) { }
 
 	const authorHandle = post?.author?.username
 		? post.author.username
@@ -182,7 +184,7 @@ export default function SinglePostClient({ communityId, postId }) {
 	const postType = post.post_type || "text";
 
 	return (
-		<div className="w-full min-h-screen bg-[#0F0F10] text-[#F2F1ED]">
+		<div className="w-full min-h-screen  text-[#F2F1ED]">
 			{/* Context Breadcrumbs Array */}
 			<div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-2">
 				<div className="flex items-center text-[11px] font-medium text-white/40 tracking-wide uppercase group cursor-pointer w-fit">
@@ -218,9 +220,11 @@ export default function SinglePostClient({ communityId, postId }) {
 							</div>
 							<div className="flex flex-col justify-center mt-1">
 								<div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#8B8B8F] font-medium">
-									<span className="text-[#F2F1ED] font-semibold group-hover:underline">
-										{authorHandle}
-									</span>
+									<UserHoverCard userId={post?.author_id}>
+										<span className="text-[#F2F1ED] font-semibold group-hover:underline">
+											{authorHandle}
+										</span>
+									</UserHoverCard>
 									<span className="text-[rgba(255,255,255,0.06)] text-xs leading-none">•</span>
 									<span>
 										{relativeTime}
@@ -284,14 +288,14 @@ export default function SinglePostClient({ communityId, postId }) {
 								<div className="w-full rounded-xl overflow-hidden bg-[#0f0f0f] border border-white/5 shadow-inner">
 									<img
 										src={post.media[0].url}
-										className="w-full object-contain max-h-[700px]"
+										className="w-full object-contain max-h-[400px]"
 										alt="Post attachment"
 									/>
 								</div>
 							)}
 
 							{post.media.length === 2 && (
-								<div className="grid grid-cols-2 gap-3 w-full h-[400px] sm:h-[500px]">
+								<div className="grid grid-cols-2 gap-3 w-full h-[250px] sm:h-[350px]">
 									<div className="relative bg-[#0f0f0f] rounded-xl overflow-hidden shadow-inner border border-white/5">
 										<img
 											src={post.media[0].url}
@@ -309,7 +313,7 @@ export default function SinglePostClient({ communityId, postId }) {
 
 							{/* Triangular Stack Logic for exactly 3 attachments */}
 							{post.media.length === 3 && (
-								<div className="grid grid-cols-2 gap-3 w-full h-[500px] sm:h-[600px]">
+								<div className="grid grid-cols-2 gap-3 w-full h-[350px] sm:h-[450px]">
 									<div className="relative bg-[#0f0f0f] rounded-xl overflow-hidden row-span-2 shadow-inner border border-white/5 group cursor-zoom-in">
 										<img
 											src={post.media[0].url}
@@ -381,47 +385,43 @@ export default function SinglePostClient({ communityId, postId }) {
 					)}
 
 					{/* Social Footprint Metric Action Bar */}
-					<div className="flex items-center gap-3 sm:gap-5 pb-2 mt-6 text-[#8B8B8F] font-medium text-[13px]">
+					<div className="flex items-center gap-6 py-4 mt-8 border-y border-[rgba(255,255,255,0.06)] text-[#8B8B8F] font-medium text-[14px]">
 						<button
 							className={`flex items-center gap-2 group transition-colors ${userLiked ? "text-[#F9F3E9]" : "hover:text-[#F9F3E9]"}`}
 							onClick={() => handleVote("like")}
 							disabled={voting}
 						>
-							<div className="p-1.5 rounded-full group-hover:bg-[#F9F3E9]/10 transition-colors">
+							<div className="p-1.5 rounded-full group-hover:bg-red-400/10 transition-colors transition-colors">
 								<Heart
 									size={18}
-									strokeWidth={1.5}
-									className={`transition-colors ${userLiked ? "fill-[#F9F3E9]" : ""}`}
+									stroke={userLiked ? "none" : "currentColor"}
+									className={`transition-colors ${userLiked ? "fill-red-400" : ""}`}
 								/>
 							</div>
 							<span>{likes}</span>
 						</button>
 
 						<button
-							className="flex items-center gap-2 hover:text-[#F9F3E9] transition-colors group"
+							className="flex items-center gap-2 hover:text-[#F2F1ED] transition-colors"
 						>
-							<div className="p-1.5 rounded-full group-hover:bg-[#F9F3E9]/10 transition-colors">
-								<MessageSquare size={18} strokeWidth={1.5} />
-							</div>
-							<span>{post.comment_count || 0}</span>
+							<MessageSquare size={18} strokeWidth={1.5} className="opacity-80" />
+							<span>{post.comment_count || 0} comments</span>
 						</button>
 
-						<button
-							className="flex items-center gap-2 hover:text-[#F9F3E9] transition-colors group"
-						>
-							<div className="p-1.5 rounded-full group-hover:bg-[#F9F3E9]/10 transition-colors">
-								<Repeat size={18} strokeWidth={1.5} />
-							</div>
-							<span>{post.repost_count || 0}</span>
-						</button>
+						<div className="flex items-center gap-4 ml-auto">
+							<button
+								className="flex items-center gap-2 hover:text-[#F2F1ED] transition-colors"
+							>
+								<Bookmark size={18} strokeWidth={1.5} className="opacity-80" />
+							</button>
 
-						<button
-							className="flex items-center gap-2 hover:text-[#F9F3E9] transition-colors group ml-auto sm:ml-0"
-						>
-							<div className="p-1.5 rounded-full group-hover:bg-[#F9F3E9]/10 transition-colors">
-								<Share size={18} strokeWidth={1.5} />
-							</div>
-						</button>
+							<button
+								className="flex items-center gap-2 hover:text-[#F2F1ED] transition-colors"
+							>
+								<Share2 size={18} strokeWidth={1.5} className="opacity-80" />
+								<span>Share</span>
+							</button>
+						</div>
 					</div>
 				</div>
 

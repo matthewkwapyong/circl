@@ -53,7 +53,10 @@ export default function SignupPage() {
 			console.error(error);
 		}
 	};
-
+	function loginWithGoogle() {
+		window.location.href =
+			process.env.NEXT_PUBLIC_API_URL + "/auth/oauth/google";
+	}
 	return (
 		<div className="min-h-screen bg-background flex items-center justify-center px-4 py-8 ">
 			<div className="w-full max-w-md">
@@ -162,7 +165,7 @@ export default function SignupPage() {
 
 								<Divider />
 
-								<GoogleButton>Sign up with Google</GoogleButton>
+								<GoogleButton onClick={loginWithGoogle}>Sign up with Google</GoogleButton>
 
 								<p className="text-center text-muted-foreground text-sm pt-2">
 									Already have an account?{" "}

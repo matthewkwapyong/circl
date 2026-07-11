@@ -176,7 +176,7 @@ export function CommunitySettings({ community }) {
                         <input type="file" accept="image/*" className="hidden" ref={bannerInputRef} onChange={handleBannerChange} />
                         <div 
                             onClick={() => bannerInputRef.current?.click()}
-                            className="relative h-32 w-full rounded-xl border-2 border-dashed border-border bg-muted/30 overflow-hidden cursor-pointer hover:bg-muted/50 transition flex items-center justify-center group"
+                            className="relative h-32 w-full rounded-2xl border-2 border-dashed border-border bg-muted/30 overflow-hidden cursor-pointer hover:bg-muted/50 transition flex items-center justify-center group"
                         >
                             {isCompressingBanner ? (
                                 <div className="flex flex-col items-center justify-center text-muted-foreground z-10">
@@ -242,7 +242,7 @@ export function CommunitySettings({ community }) {
                         <label className="text-sm font-medium text-foreground mb-1.5 block">Community Name</label>
                         <input 
                             type="text" 
-                            className="w-full h-11 bg-background border border-input rounded-lg px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                            className="w-full h-11 bg-background border border-input rounded-2xl px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                             value={name} 
                             onChange={(e) => setName(e.target.value)} 
                             placeholder="e.g. Next.js Builders" 
@@ -252,10 +252,10 @@ export function CommunitySettings({ community }) {
                     <div>
                         <label className="text-sm font-medium text-foreground mb-1.5 block">Community Slug</label>
                         <div className="flex">
-                            <span className="inline-flex items-center px-4 bg-muted border border-r-0 border-input rounded-l-lg text-muted-foreground text-sm font-medium">circl.com/c/</span>
+                            <span className="inline-flex items-center px-4 bg-muted border border-r-0 border-input rounded-l-2xl text-muted-foreground text-sm font-medium">circl.com/c/</span>
                             <input 
                                 type="text" 
-                                className="flex-1 w-full h-11 bg-background border border-input rounded-r-lg px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                className="flex-1 w-full h-11 bg-background border border-input rounded-r-2xl px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 value={slug} 
                                 onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} 
                                 placeholder="nextjs-builders" 
@@ -266,7 +266,7 @@ export function CommunitySettings({ community }) {
                     <div>
                         <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
                         <textarea 
-                            className="w-full bg-background border border-input rounded-lg p-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none min-h-[120px]"
+                            className="w-full bg-background border border-input rounded-2xl p-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none min-h-[120px]"
                             value={description} 
                             onChange={(e) => setDescription(e.target.value)} 
                             placeholder="Describe what your community is all about..."
@@ -280,7 +280,7 @@ export function CommunitySettings({ community }) {
             <div className="space-y-5 pt-8 border-t border-border">
                 <h3 className="text-lg font-semibold text-foreground">Access Model</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <label className={"flex items-center justify-between p-4 border rounded-xl cursor-pointer transition " + (isPrivate ? "bg-primary/5 border-primary" : "bg-card border-border hover:bg-muted/30")}>
+                    <label className={"flex items-center justify-between p-4 border rounded-2xl cursor-pointer transition " + (isPrivate ? "bg-primary/5 border-primary" : "bg-card border-border hover:bg-muted/30")}>
                         <div className="flex items-center gap-3">
                             <div className={"h-10 w-10 rounded-full flex items-center justify-center " + (isPrivate ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground")}>
                                 <Lock size={18} />
@@ -293,7 +293,7 @@ export function CommunitySettings({ community }) {
                         <input type="checkbox" checked={isPrivate} onChange={() => setIsPrivate(!isPrivate)} className="h-5 w-5 rounded border-input text-primary focus:ring-primary accent-primary" />
                     </label>
 
-                    <label className={"flex items-center justify-between p-4 border rounded-xl cursor-pointer transition " + (isPaid ? "bg-primary/5 border-primary" : "bg-card border-border hover:bg-muted/30")}>
+                    <label className={"flex items-center justify-between p-4 border rounded-2xl cursor-pointer transition " + (isPaid ? "bg-primary/5 border-primary" : "bg-card border-border hover:bg-muted/30")}>
                         <div className="flex items-center gap-3">
                             <div className={"h-10 w-10 rounded-full flex items-center justify-center " + (isPaid ? "bg-green-500/20 text-green-600" : "bg-muted text-muted-foreground")}>
                                 <CreditCard size={18} />
@@ -311,7 +311,7 @@ export function CommunitySettings({ community }) {
             {/* Interaction Settings */}
             <div className="space-y-5 pt-8 border-t border-border">
                 <h3 className="text-lg font-semibold text-foreground">Features & Permissions</h3>
-                <div className="border border-border rounded-xl bg-card overflow-hidden divide-y divide-border/50">
+                <div className="border border-border rounded-2xl bg-card overflow-hidden divide-y divide-border/50">
                     <label className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/20 transition">
                         <div className="flex items-center gap-3">
                             <FileText className="text-muted-foreground" size={20} />
@@ -358,7 +358,7 @@ export function CommunitySettings({ community }) {
                 <h3 className="text-lg font-semibold text-red-500 flex items-center gap-2">
                     <Trash2 size={20} /> Danger Zone
                 </h3>
-                <div className="mt-4 p-5 border border-red-500/20 bg-red-500/5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="mt-4 p-5 border border-red-500/20 bg-red-500/5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h4 className="font-medium text-foreground">Delete Community</h4>
                         <p className="text-sm text-muted-foreground mt-1">

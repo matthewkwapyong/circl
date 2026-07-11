@@ -2,9 +2,9 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell } from 'lucide-react';
-import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
+import { Bell, Search, Wallet } from 'lucide-react';
 import { useNotificationStore } from '@/store/notificationStore';
+import { useSessionStore } from "@/app/store/session";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 function NavLink({ href, currentPath, children }) {
   const isActive = currentPath === href || (href !== '/' && currentPath?.startsWith(href));
@@ -35,8 +36,8 @@ function NavLink({ href, currentPath, children }) {
 
 export function TopBar() {
   const pathname = usePathname();
-  const { isMobile } = useSidebar();
   const { unreadCount, fetchUnreadCount, fetchRecentNotifications, notifications, hydrated } = useNotificationStore();
+  const user = useSessionStore((state) => state.user);
 
   useEffect(() => {
     if (!hydrated) {
@@ -46,79 +47,109 @@ export function TopBar() {
   }, [fetchUnreadCount, fetchRecentNotifications, hydrated]);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 w-full bg-background border-b border-border h-16 flex items-center justify-between px-4 md:px-8">
-      {/* Left section: Hamburger (Mobile) + Logo */}
-      <div className="flex items-center gap-4">
-        {/* The SidebarTrigger directly controls the Shadcn mobile Sidebar Context */}
-        {isMobile && <SidebarTrigger className="text-foreground -ml-2" />}
-        
-        <Link href="/" className="font-serif text-2xl font-bold tracking-tight text-foreground ">
-          Circl
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 px-4 sm:px-6">
+        <div className="md:hidden flex items-center">
+          <SidebarTrigger />
+        </div>
+        <Link href="/" className="flex items-center gap-2">
+          <span className="font-serif text-[19px] tracking-tight text-white">Circl</span>
         </Link>
-      </div>
 
-      {/* Right section: Links + Icons + Avatar */}
-      <div className="flex items-center gap-6 md:gap-8">
-        {/* Navigation Links (Hidden on mobile to preserve space) */}
-        <nav className="hidden md:flex items-center gap-6">
-          <NavLink href="/" currentPath={pathname}>HOME</NavLink>
-          <NavLink href="/discover" currentPath={pathname}>DISCOVER</NavLink>
-          <NavLink href="/create-community" currentPath={pathname}>COMMUNITIES</NavLink>
-        </nav>
+        <div className="relative ml-4 hidden max-w-md flex-1 md:block">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
+          <input
+            placeholder="Search communities, people, posts…"
+            className="h-9 w-full rounded-md border border-white/10 bg-white/5 pl-9 pr-3 text-sm text-white placeholder:text-white/50 focus:border-white/20 focus:outline-none"
+          />
+        </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-1">
+          <Link href="/explore" className="hidden rounded-md px-3 py-1.5 text-sm text-white/60 hover:bg-white/5 hover:text-white md:inline-flex">
+            Explore
+          </Link>
+
+          {/* Notifications Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer relative focus:outline-none">
-                <Bell size={20} />
+              <button className="relative rounded-xl p-2 text-[#8B8B8F] hover:bg-white/5 hover:text-[#F2F1ED] transition-colors focus:outline-none">
+                <Bell className="h-[18px] w-[18px]" strokeWidth={2.5} />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center border-2 border-background">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </span>
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#E0A836] shadow-[0_0_8px_rgba(224,168,54,0.6)] border border-[#111111]" />
                 )}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-100 rounded-xl border-none border-white/5  shadow-2xl shadow-black/80">
-              <DropdownMenuLabel className="flex justify-between items-center py-5">
+            <DropdownMenuContent align="end" className="w-[340px] rounded-2xl bg-[#141415] border border-[rgba(255,255,255,0.08)] shadow-2xl shadow-black/80 p-0 overflow-hidden">
+              <DropdownMenuLabel className="flex justify-between items-center px-4 py-3 border-b border-[rgba(255,255,255,0.04)] font-semibold text-[14px] text-[#F2F1ED]">
                 <span>Notifications</span>
-                {unreadCount > 0 && <span className="text-xs font-normal text-muted-foreground">{unreadCount} unread</span>}
+                {unreadCount > 0 && <span className="text-[11px] font-medium text-[#E0A836] bg-[#E0A836]/10 px-2 py-0.5 rounded-full">{unreadCount} new</span>}
               </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              
-              <div className="max-h-[300px] overflow-y-auto">
+              <div className="max-h-[340px] overflow-y-auto">
                 {notifications && notifications.length > 0 ? (
                   <div className="flex flex-col">
-                    {notifications.slice(0, 5).map((notif) => (
-                      <DropdownMenuItem key={notif.id} className="cursor-pointer p-3 rounded-none border-b border-white/10 last:border-0" asChild>
-                         <Link href={notif.action_url || "/notifications"} className="flex flex-col gap-1 w-full bg-blue  items-start">
-                           <span className={`text-sm ${!notif.read_at ? 'font-bold text-foregroun' : 'font-medium text-foreground/80'} capitalize`}>
-                             {notif.title || notif.type?.replace('_', ' ')}
-                           </span>
-                           <span className="text-xs text-muted-foreground line-clamp-2">{notif.message || notif.content}</span>
-                         </Link>
-                      </DropdownMenuItem>
-                    ))}
+                    {notifications.slice(0, 5).map((notif) => {
+                      const isUnread = !notif.read_at;
+                      return (
+                        <DropdownMenuItem key={notif.id} className="cursor-pointer p-0 rounded-none border-b border-[rgba(255,255,255,0.02)] last:border-0 focus:bg-[#1A1A1B] focus:text-inherit" asChild>
+                           <Link href={notif.action_url || "/notifications"} className={`flex items-start gap-3 w-full px-4 py-3.5 transition-colors ${isUnread ? 'bg-white/[0.02]' : 'hover:bg-white/[0.01]'}`}>
+                             <div className="mt-1 shrink-0">
+                               <div className={`h-2 w-2 rounded-full ${isUnread ? 'bg-[#E0A836] shadow-[0_0_8px_rgba(224,168,54,0.4)]' : 'bg-transparent'}`} />
+                             </div>
+                             <div className="flex flex-col gap-0.5 min-w-0">
+                               <span className={`text-[13px] capitalize truncate ${isUnread ? 'font-semibold text-[#F2F1ED]' : 'font-medium text-[#F2F1ED]/80'}`}>
+                                 {notif.title || notif.type?.replace('_', ' ')}
+                               </span>
+                               <span className="text-[12px] text-[#8B8B8F] line-clamp-2 leading-relaxed">
+                                 {notif.message || notif.content}
+                               </span>
+                             </div>
+                           </Link>
+                        </DropdownMenuItem>
+                      );
+                    })}
                   </div>
                 ) : (
-                  <div className="p-6 text-sm text-center text-muted-foreground">
-                    You're all caught up!
+                  <div className="px-4 py-8 flex flex-col items-center justify-center text-center">
+                    <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center mb-3">
+                      <Bell className="h-4 w-4 text-[#8B8B8F]" />
+                    </div>
+                    <span className="text-[13px] font-medium text-[#F2F1ED] mb-1">You're all caught up!</span>
+                    <span className="text-[12px] text-[#8B8B8F]">No new notifications</span>
                   </div>
                 )}
               </div>
-
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild className="p-2">
-                <Link href="/notifications" className="w-full justify-center text-primary font-medium cursor-pointer text-center">
-                  View all notifications
-                </Link>
-              </DropdownMenuItem>
+              <div className="border-t border-[rgba(255,255,255,0.04)] bg-[#111111]">
+                <DropdownMenuItem asChild className="p-0 focus:bg-transparent">
+                  <Link href="/notifications" className="block w-full py-3 px-3 text-[12px] font-medium text-[#8B8B8F] hover:text-[#F2F1ED] text-center transition-colors hover:bg-white/[0.02]">
+                    View all notifications
+                  </Link>
+                </DropdownMenuItem>
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
-          
-          <button className="h-9 w-9 rounded-full bg-accent/20 overflow-hidden border border-border flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-accent transition-all">
-             <img src={"https://api.dicebear.com/7.x/notionists/svg?seed=Felix"} alt="User Avatar" className="w-full h-full object-cover" />
-          </button>
+
+          <Link href="/wallet" className="hidden rounded-md p-2 text-white/60 hover:bg-white/5 hover:text-white sm:inline-flex">
+            <Wallet className="h-[18px] w-[18px]" />
+          </Link>
+          {/* <Link
+            href={"/profile"}
+            className="ml-1 h-8 w-8 rounded-full ring-1 ring-white/10 hover:ring-white/30 overflow-hidden shrink-0 flex items-center justify-center bg-indigo-500/80 text-[10px] font-bold text-white"
+            aria-label="Profile"
+          >
+            {user ? (
+							<img
+								src={`https://pub-b4125e9bb502433a832d463d7a6f5ac9.r2.dev/profiles/${user.id}`}
+								alt=""
+								className="w-full h-full object-cover"
+								onError={(e) => {
+									e.target.style.display = "none";
+									e.target.parentElement.innerText = user?.username?.substring(0, 2).toUpperCase() || "";
+								}}
+							/>
+            ) : (
+              "..."
+            )}
+          </Link> */}
         </div>
       </div>
     </header>

@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Globe, Users, ArrowLeft, Image as ImageIcon, MessageSquare, Loader2, MoreVertical, LogOut } from "lucide-react";
+import { Lock, Globe, Users, ArrowLeft, Image as ImageIcon, MessageSquare, Loader2, MoreVertical, LogOut, FileText, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { CommunitySettings } from "../components/CommunitySettings";
 import { Members } from "../components/Members";
@@ -172,7 +172,7 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
     return (
         <div className="w-full min-h-screen bg-background">
             {/* Banner Section */}
-            <div className="relative h-28 md:h-32 w-full bg-[#111111] overflow-hidden group border-b border-white/5">
+            <div className="relative h-56 w-full sm:h-72 bg-[#1f1f1f] overflow-hidden group">
                 {community?.banner_url ? (
                     <img src={community.banner_url} alt="Banner" className="w-full h-full object-cover" />
                 ) : (
@@ -189,54 +189,46 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
             </div>
 
             {/* Profile Content */}
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-                <div className="flex justify-between items-start pt-2">
+            <div className="mx-auto max-w-[1080px] px-4 sm:px-6 relative">
+                <div className="-mt-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between z-20 relative">
 
-                    <div className="flex gap-4">
+                    <div className="flex items-end gap-4">
                         {/* Avatar */}
-                        <div className="h-[68px] w-[68px] rounded-full border-[3px] border-background bg-[#111111] flex items-center justify-center overflow-hidden z-20 shadow-sm relative -mt-8 shrink-0">
+                        <div className="h-28 w-28 rounded-full ring-4 ring-background bg-[#111111] flex items-center justify-center overflow-hidden shrink-0">
                             {community?.avatar_url ? (
                                 <img src={community.avatar_url} alt={community.name} className="w-full h-full object-cover" />
                             ) : (
-                                <span className="text-2xl font-bold text-white/30 uppercase">{community.name?.charAt(0)}</span>
+                                <span className="text-3xl font-bold text-white/30 uppercase">{community.name?.charAt(0)}</span>
                             )}
                         </div>
 
                         {/* Info Strings */}
-                        <div className="flex flex-col pt-1">
-                            <h1 className="text-[19px] font-bold text-white tracking-tight leading-none">{community.name}</h1>
-                            <div className="flex items-center gap-1.5 text-[13px] text-white/50 mt-1.5">
-                                <span>{(community.member_count || 0).toLocaleString()} members</span>
-                                {community.description && (
-                                    <>
-                                        <span className="opacity-30 text-[10px]">•</span>
-                                        <span className="truncate max-w-[200px] sm:max-w-[400px] text-white/40">{community.description}</span>
-                                    </>
-                                )}
-                            </div>
+                        <div className="pb-2">
+                            <h1 className="font-serif text-[32px] font-medium text-white leading-none">{community.name}</h1>
+                            <div className="mt-2 text-[13px] text-white/60">@{community.slug || community.name.toLowerCase().replace(/\s/g, '')}</div>
                         </div>
                     </div>
 
                     {/* Interaction Buttons Map */}
-                    <div className="shrink-0 flex items-center justify-end z-30 pt-0.5">
+                    <div className="flex items-center gap-2 pb-2">
                         {!isMember ? (
                             <>
                                 {community.pending_approval ? (
-                                    <button disabled className="px-4 py-1.5 bg-white/5 text-white/40 text-sm font-medium rounded-lg cursor-not-allowed border border-white/10 transition-all shadow-sm">
+                                    <button disabled className="px-4 py-2.5 bg-white/5 text-white/40 text-[14px] font-medium rounded-md cursor-not-allowed border border-white/10 transition-all shadow-sm">
                                         Pending
                                     </button>
                                 ) : (
                                     <button
                                         onClick={handleJoin}
                                         disabled={isJoining}
-                                        className="px-5 py-1.5 border border-white/20 bg-white/5 hover:bg-white/10 text-white/90 text-[13px] font-medium rounded-md transition-colors shadow-sm active:scale-[0.98] disabled:opacity-50"
+                                        className="px-4 py-2.5 bg-white hover:bg-white/90 text-background text-[14px] font-medium rounded-md transition-colors shadow-sm active:scale-[0.98] disabled:opacity-50"
                                     >
                                         {isJoining ? (
                                             <Loader2 size={16} className="animate-spin" />
                                         ) : (community.settings?.require_approval || community.is_private) ? (
                                             "Request to Join"
                                         ) : (
-                                            "Join"
+                                            "Join community"
                                         )}
                                     </button>
                                 )}
@@ -275,7 +267,7 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                                                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                             >
                                                 {isLeaving ? <Loader2 size={16} className="animate-spin mr-2" /> : null}
-                                                Leave and forfeit subscription   
+                                                Leave and forfeit subscription
                                             </AlertDialogAction>
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
@@ -284,7 +276,7 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                                 {/* Joined Minimal Container aligned with screenshot styling */}
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <button className="px-5 py-1.5 border border-white/20 bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-[13px] font-medium rounded-md transition-colors outline-none focus:ring-1 focus:ring-white/20 flex items-center gap-2">
+                                        <button className="px-4 py-2 bg-white hover:bg-white/90 text-background text-[14px] font-medium rounded-md transition-colors shadow-sm active:scale-[0.98] flex items-center gap-2">
                                             {isLeaving ? <Loader2 size={14} className="animate-spin" /> : "Joined"}
                                         </button>
                                     </DropdownMenuTrigger>
@@ -299,22 +291,57 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                     </div>
                 </div>
 
+                {/* Description and Stats */}
+                <div className="mb-6">
+                    <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-white/70">
+                        {community.description || "Welcome to the community."}
+                    </p>
+
+                    <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-white/60">
+                        <span className="inline-flex items-center gap-1.5">
+                            <Users size={14} />
+                            {(community.member_count || 0).toLocaleString()} members
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                            <FileText size={14} />
+                            {posts.length || 0} posts
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                            <Calendar size={14} />
+                            Since {community.created_at ? format(new Date(community.created_at + "Z"), 'MMM yyyy') : 'Unknown'}
+                        </span>
+                    </div>
+                </div>
+
+                {/* Tabs Row (Full width) */}
+                <div className="flex overflow-x-auto border-b border-white/10 mb-6 gap-8">
+                    <button onClick={() => setActiveTab("posts")} className={`pb-3 font-medium text-[13px] transition select-none whitespace-nowrap relative ${activeTab === "posts" ? "text-white" : "text-white/40 hover:text-white/70"}`}>
+                        Posts
+                        {activeTab === "posts" && <div className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-white"></div>}
+                    </button>
+                    {(!community.is_private || isMember) && (
+                        <button onClick={() => setActiveTab("members")} className={`pb-3 font-medium text-[13px] transition select-none whitespace-nowrap relative ${activeTab === "members" ? "text-white" : "text-white/40 hover:text-white/70"}`}>
+                            Members
+                            {activeTab === "members" && <div className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-white"></div>}
+                        </button>
+                    )}
+                    <button onClick={() => setActiveTab("about")} className={`pb-3 font-medium text-[13px] transition select-none whitespace-nowrap relative ${activeTab === "about" ? "text-white" : "text-white/40 hover:text-white/70"}`}>
+                        About
+                        {activeTab === "about" && <div className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-white"></div>}
+                    </button>
+                    {isOwner && (
+                        <button onClick={() => setActiveTab("settings")} className={`pb-3 font-medium text-[13px] transition select-none whitespace-nowrap relative ${activeTab === "settings" ? "text-white" : "text-white/40 hover:text-white/70"}`}>
+                            Settings
+                            {activeTab === "settings" && <div className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-white"></div>}
+                        </button>
+                    )}
+                </div>
+
                 {/* Unified Layout Grid */}
-                <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-10 items-start">
 
                     {/* Left Column (Main Stage) */}
                     <div className="flex flex-col min-w-0">
-                        {/* Tabs Row (Strictly aligned to left map wrapper) */}
-                        <div className="flex border-b border-border overflow-x-auto mb-6">
-                            <button onClick={() => setActiveTab("posts")} className={`px-4 py-3 border-b-2 font-medium text-sm transition select-none whitespace-nowrap ${activeTab === "posts" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"}`}>Feed</button>
-                            <button onClick={() => setActiveTab("about")} className={`px-4 py-3 border-b-2 font-medium text-sm transition select-none whitespace-nowrap ${activeTab === "about" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"}`}>About</button>
-                            {(!community.is_private || isMember) && (
-                                <button onClick={() => setActiveTab("members")} className={`px-4 py-3 border-b-2 font-medium text-sm transition select-none whitespace-nowrap ${activeTab === "members" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"}`}>Members</button>
-                            )}
-                            {isOwner && (
-                                <button onClick={() => setActiveTab("settings")} className={`px-4 py-3 border-b-2 font-medium text-sm transition select-none whitespace-nowrap ${activeTab === "settings" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"}`}>Settings</button>
-                            )}
-                        </div>
 
                         {/* Content Gate */}
                         {(!community.is_private || isMember) ? (
@@ -325,22 +352,61 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                                     <Members community={community} />
                                 ) : activeTab === "posts" ? (
                                     <div>
-                                        {isMember &&
-                                            <div className="bg-[#1c1c1c] border border-white/5 rounded-xl p-3 mb-6 flex items-center gap-3 shadow-sm w-full transition-colors hover:border-white/20">
+                                        <div className="flex items-center justify-between mb-4 text-[12px]">
+                                            {/* <div className="flex gap-4">
+                                                <button className="text-white font-medium border-b-[1px] border-white pb-1">Hot</button>
+                                                <button className="text-white/40 hover:text-white pb-1 transition-colors">New</button>
+                                                <button className="text-white/40 hover:text-white pb-1 transition-colors">Top</button>
+                                            </div> */}
+                                            {isMember && (
                                                 <CreatePostDialog community={community}>
-                                                    <button className="w-10 h-10 rounded-full bg-[#111111] overflow-hidden flex items-center justify-center font-bold text-indigo-100/90 text-[11px] shrink-0 hover:opacity-80 transition-opacity border border-white/5">
+                                                    <button className="text-white/50 hover:text-white transition-colors flex items-center gap-1.5">
+                                                        Write a post <span className="opacity-80">→</span>
+                                                    </button>
+                                                </CreatePostDialog>
+                                            )}
+                                        </div>
+
+                                        {isMember &&
+                                            <div className="bg-transparent border border-white/10 border-dashed rounded-xl p-3.5 mb-8 flex items-center gap-3 w-full transition-colors hover:border-white/20">
+                                                <CreatePostDialog community={community}>
+                                                    <button className="w-7 h-7 rounded-full bg-white/10 overflow-hidden flex items-center justify-center font-bold text-white/50 text-[9px] shrink-0 hover:opacity-80 transition-opacity ml-1">
                                                         ME
                                                     </button>
                                                 </CreatePostDialog>
                                                 <CreatePostDialog community={community}>
-                                                    <button className="flex-1 text-left  transition-colors text-white/50 text-[14px] px-5 py-3 ">
-                                                        What's on your mind?
+                                                    <button className="flex-1 text-left transition-colors text-white/30 text-[13px] px-2 py-1">
+                                                        Share something with {community.name}...
                                                     </button>
                                                 </CreatePostDialog>
                                             </div>
                                         }
 
-                                        {posts.length > 0 ? (
+                                        {isFetchingPosts ? (
+                                            <div className="flex flex-col gap-3">
+                                                {[1, 2, 3].map((i) => (
+                                                    <div key={i} className=" rounded-2xl p-4 sm:p-5 animate-pulse">
+                                                        <div className="flex items-center gap-3 mb-4">
+                                                            <div className="w-10 h-10 rounded-full bg-white/5"></div>
+                                                            <div className="flex flex-col gap-2 flex-1">
+                                                                <div className="h-3.5 bg-white/5 rounded-md w-32"></div>
+                                                                <div className="h-2.5 bg-white/5 rounded-md w-20"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="space-y-2 mb-4">
+                                                            <div className="h-3.5 bg-white/5 rounded-md w-full"></div>
+                                                            <div className="h-3.5 bg-white/5 rounded-md w-5/6"></div>
+                                                            <div className="h-3.5 bg-white/5 rounded-md w-4/6"></div>
+                                                        </div>
+                                                        <div className="h-48 bg-white/5 rounded-xl w-full mb-4"></div>
+                                                        <div className="flex gap-4">
+                                                            <div className="h-8 w-16 bg-white/5 rounded-full"></div>
+                                                            <div className="h-8 w-16 bg-white/5 rounded-full"></div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : posts.length > 0 ? (
                                             <div className="flex flex-col gap-3">
                                                 {posts.map(post => <PostCard key={post.id} post={post} />)}
                                             </div>
@@ -368,30 +434,7 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                     </div>
 
                     {/* Right Column (Sidebar Widgets) */}
-                    <div className="hidden lg:flex flex-col gap-4 sticky top-6">
-
-                        {/* About Widget */}
-                        <div className="bg-[#1c1c1c] border border-white/5 rounded-xl p-5 shadow-sm">
-                            <h3 className="text-[11px] font-bold text-white/40 uppercase tracking-widest mb-4">About Community</h3>
-                            {community.description ? (
-                                <p className="text-[13px] text-white/80 leading-relaxed mb-6">
-                                    {community.description}
-                                </p>
-                            ) : (
-                                <p className="text-[13px] text-white/50 italic mb-6">No description provided...</p>
-                            )}
-
-                            <div className="flex items-center justify-between text-[13px] border-t border-white/10 pt-4 font-medium">
-                                <span className="text-white/40">Created</span>
-                                <span className="text-white/90">
-                                    {community.created_at ? format(new Date(community.created_at + "Z"), 'MMM d, yyyy') : 'Unknown'}
-                                </span>
-                            </div>
-                            <div className="flex items-center justify-between text-[13px] pt-3 font-medium">
-                                <span className="text-white/40">Topic</span>
-                                <span className="text-white/90">Curated Science</span>
-                            </div>
-                        </div>
+                    <div className="hidden lg:flex flex-col gap-6 sticky top-6 pt-0">
 
                         {/* Curators Widget */}
                         <CommunityCuratorsWidget community={community} />
