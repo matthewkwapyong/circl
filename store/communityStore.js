@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { apiFetchCommunity } from "@/lib/api";
+import { apiFetchCommunity, fetchFeedPosts } from "@/lib/api";
 
 export const useCommunityStore = create((set, get) => ({
     // State
@@ -142,6 +142,45 @@ export const useCommunityStore = create((set, get) => ({
             console.error("Failed to load more members:", err);
         } finally {
             set({ isFetchingMoreMembers: false });
+        }
+    },
+
+    fetchInitialFeedPosts: async (sort = "new") => {
+        set({ isFetchingPosts: true });
+        try {
+            const res = await fetchFeedPosts(sort, null, 20);
+            if (res.ok) {
+                const data = await res.json();
+                set({ 
+                    posts: data.data || [], 
+                    nextCursor: data.next_cursor || null 
+                });
+            }
+        } catch (err) {
+            console.error("Failed to fetch initial feed posts:", err);
+        } finally {
+            set({ isFetchingPosts: false });
+        }
+    },
+    
+    fetchMoreFeedPosts: async (sort = "new") => {
+        const { nextCursor, isFetchingPosts, posts } = get();
+        if (!nextCursor || isFetchingPosts) return;
+        
+        set({ isFetchingPosts: true });
+        try {
+            const res = await fetchFeedPosts(sort, nextCursor, 20);
+            if (res.ok) {
+                const data = await res.json();
+                set({ 
+                    posts: [...posts, ...(data.data || [])], 
+                    nextCursor: data.next_cursor || null 
+                });
+            }
+        } catch (err) {
+            console.error("Failed to load more feed posts:", err);
+        } finally {
+            set({ isFetchingPosts: false });
         }
     }
 }));

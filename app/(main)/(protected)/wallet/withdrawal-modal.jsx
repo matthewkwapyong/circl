@@ -22,7 +22,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Loader2, CheckCircle2, ArrowRight } from "lucide-react";
-import { resolveBankAccount, requestWithdrawal } from "./actions";
+import { resolveBankAccount, requestWithdrawal, getBanks } from "./actions";
 
 const NIGERIAN_BANKS = [
     { code: "044", name: "Access Bank" },
@@ -42,10 +42,27 @@ export default function WithdrawalModal({ availableBalance, children }) {
     const [bankCode, setBankCode] = useState("");
     const [accountNumber, setAccountNumber] = useState("");
     const [accountName, setAccountName] = useState("");
+    const [banks, setBanks] = useState(NIGERIAN_BANKS);
 
     const [isVerifying, setIsVerifying] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [verifyError, setVerifyError] = useState("");
+
+    useEffect(() => {
+        const fetchBanks = async () => {
+            try {
+                const list = await getBanks();
+                if (list && list.length > 0) {
+                    // Sort alphabetically by name
+                    const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name));
+                    setBanks(sorted);
+                }
+            } catch (err) {
+                console.error("Failed to load banks dynamically:", err);
+            }
+        };
+        fetchBanks();
+    }, []);
 
     const router = useRouter();
 
@@ -158,7 +175,7 @@ export default function WithdrawalModal({ availableBalance, children }) {
                                 <SelectValue placeholder="Choose financial institution" />
                             </SelectTrigger>
                             <SelectContent className="border-border bg-[#1c1c1c]">
-                                {NIGERIAN_BANKS.map((bank) => (
+                                {banks.map((bank) => (
                                     <SelectItem key={bank.code} value={bank.code} className="focus:bg-surface-elevated cursor-pointer">
                                         {bank.name}
                                     </SelectItem>

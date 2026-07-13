@@ -51,7 +51,7 @@ import {
 import { Edit2, Trash2 } from "lucide-react";
 import { UserHoverCard } from "./UserHoverCard";
 
-export function PostCard({ post }) {
+export function PostCard({ post, in_community = true }) {
 	const router = useRouter();
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [selectedIndex, setSelectedIndex] = useState(0);
@@ -155,12 +155,26 @@ export function PostCard({ post }) {
 	const postType = post.post_type || "text";
 
 	return (
-		<div className="flex  overflow-hidden  border-b border-[rgba(255,255,255,0.06)] transition-colors p-3 pr-4 mb-4">
+		<div className="flex  overflow-hidden  border-b border-[rgba(255,255,255,0.06)] transition-colors p-3 pr-4">
 			{/* Right Column: Content Payload Pipeline */}
 			<div
 				onClick={() => router.push(`/c/${post.slug}/p/${post.id}`)}
 				className="flex-1 flex flex-col pt-1 min-w-0 pb-1 cursor-pointer"
 			>
+				{/* Community Badge if outside community feed */}
+				{!in_community && userCommunity && (
+					<div className="flex mb-1.5">
+						<span 
+							onClick={(e) => {
+								e.stopPropagation();
+								router.push(`/c/${userCommunity.community_slug}`);
+							}}
+							className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/5 border border-white/10 text-[#F9F3E9] hover:bg-white/10 hover:border-white/20 transition-all select-none cursor-pointer"
+						>
+							c/{userCommunity.community_name}
+						</span>
+					</div>
+				)}
 				{/* Header Sequence Strip */}
 				<div className="flex items-center justify-between mb-2">
 					<div className="flex items-center gap-2 text-sm">

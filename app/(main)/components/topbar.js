@@ -1,8 +1,11 @@
 "use client";
 import React, { useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Bell, Search, Wallet } from 'lucide-react';
+import { Bell, Search, Heart, MessageSquare, UserPlus, Megaphone, Info } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { getTypeTitle, parseV2Notification, getNotificationLink } from '@/lib/notification-v2';
 import { useNotificationStore } from '@/store/notificationStore';
 import { useSessionStore } from "@/app/store/session";
 import {
@@ -19,7 +22,7 @@ function NavLink({ href, currentPath, children }) {
   const isActive = currentPath === href || (href !== '/' && currentPath?.startsWith(href));
 
   return (
-    <Link 
+    <Link
       href={href}
       className={`text-[11px] font-semibold tracking-[0.1em] transition-all relative py-1
         ${isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground/80'}
@@ -65,9 +68,9 @@ export function TopBar() {
         </div>
 
         <div className="ml-auto flex items-center gap-1">
-          <Link href="/explore" className="hidden rounded-md px-3 py-1.5 text-sm text-white/60 hover:bg-white/5 hover:text-white md:inline-flex">
+          {/* <Link href="/explore" className="hidden rounded-md px-3 py-1.5 text-sm text-white/60 hover:bg-white/5 hover:text-white md:inline-flex">
             Explore
-          </Link>
+          </Link> */}
 
           {/* Notifications Dropdown */}
           <DropdownMenu>
@@ -75,35 +78,88 @@ export function TopBar() {
               <button className="relative rounded-xl p-2 text-[#8B8B8F] hover:bg-white/5 hover:text-[#F2F1ED] transition-colors focus:outline-none">
                 <Bell className="h-[18px] w-[18px]" strokeWidth={2.5} />
                 {unreadCount > 0 && (
-                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#E0A836] shadow-[0_0_8px_rgba(224,168,54,0.6)] border border-[#111111]" />
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ebdbce] shadow-[0_0_8px_rgba(224,168,54,0.6)] border border-[#111111]" />
                 )}
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-[340px] rounded-2xl bg-[#141415] border border-[rgba(255,255,255,0.08)] shadow-2xl shadow-black/80 p-0 overflow-hidden">
               <DropdownMenuLabel className="flex justify-between items-center px-4 py-3 border-b border-[rgba(255,255,255,0.04)] font-semibold text-[14px] text-[#F2F1ED]">
                 <span>Notifications</span>
-                {unreadCount > 0 && <span className="text-[11px] font-medium text-[#E0A836] bg-[#E0A836]/10 px-2 py-0.5 rounded-full">{unreadCount} new</span>}
+                {unreadCount > 0 && <span className="text-[11px] font-medium text-[#white] bg-[#ebdbce]/10 px-2 py-0.5 rounded-full">{unreadCount} new</span>}
               </DropdownMenuLabel>
               <div className="max-h-[340px] overflow-y-auto">
                 {notifications && notifications.length > 0 ? (
                   <div className="flex flex-col">
                     {notifications.slice(0, 5).map((notif) => {
                       const isUnread = !notif.read_at;
+                      const typeIcons = {
+                        post_liked: <Heart className="h-3 w-3" />,
+                        post_commented: <MessageSquare className="h-3 w-3" />,
+                        comment_replied: <MessageSquare className="h-3 w-3" />,
+                        member_joined: <UserPlus className="h-3 w-3" />,
+                      };
+                      const typeColors = {
+                        post_liked: 'bg-rose-500/80',
+                        post_commented: 'bg-blue-500/80',
+                        comment_replied: 'bg-blue-500/80',
+                        member_joined: 'bg-violet-500/80',
+                      };
+                      const parsed = parseV2Notification(notif);
+                      const typeKey = notif.type;
+                      const TypeIcon = typeIcons[typeKey] || <Info className="h-3 w-3" />;
+                      const iconBg = typeColors[typeKey] || 'bg-white/20';
+                      const typeLabel = getTypeTitle(notif.type);
+                      const href = getNotificationLink(parsed);
+                      let relativeTime = '';
+                      try {
+                        if (notif.created_at) {
+                          relativeTime = formatDistanceToNow(new Date(notif.created_at), { addSuffix: true });
+                        }
+                      } catch (_) { }
                       return (
-                        <DropdownMenuItem key={notif.id} className="cursor-pointer p-0 rounded-none border-b border-[rgba(255,255,255,0.02)] last:border-0 focus:bg-[#1A1A1B] focus:text-inherit" asChild>
-                           <Link href={notif.action_url || "/notifications"} className={`flex items-start gap-3 w-full px-4 py-3.5 transition-colors ${isUnread ? 'bg-white/[0.02]' : 'hover:bg-white/[0.01]'}`}>
-                             <div className="mt-1 shrink-0">
-                               <div className={`h-2 w-2 rounded-full ${isUnread ? 'bg-[#E0A836] shadow-[0_0_8px_rgba(224,168,54,0.4)]' : 'bg-transparent'}`} />
-                             </div>
-                             <div className="flex flex-col gap-0.5 min-w-0">
-                               <span className={`text-[13px] capitalize truncate ${isUnread ? 'font-semibold text-[#F2F1ED]' : 'font-medium text-[#F2F1ED]/80'}`}>
-                                 {notif.title || notif.type?.replace('_', ' ')}
-                               </span>
-                               <span className="text-[12px] text-[#8B8B8F] line-clamp-2 leading-relaxed">
-                                 {notif.message || notif.content}
-                               </span>
-                             </div>
-                           </Link>
+                        <DropdownMenuItem key={notif.id} className="cursor-pointer p-0 rounded-none border-b border-[rgba(255,255,255,0.03)] last:border-0 focus:bg-[#1A1A1B] focus:text-inherit" asChild>
+                          <Link href={href} className={`flex items-start gap-3 w-full px-4 py-3.5 transition-colors group ${isUnread ? 'bg-white/[0.025]' : 'hover:bg-white/[0.015]'}`}>
+
+                            {/* Actor avatar with type icon pip */}
+                            <div className="relative shrink-0 mt-0.5">
+                              <div className="w-9 h-9 rounded-full bg-[#222] border border-white/[0.07] overflow-hidden flex items-center justify-center relative">
+                                {notif.actor_id ? (
+                                  <Image
+                                    src={`https://pub-b4125e9bb502433a832d463d7a6f5ac9.r2.dev/profiles/${notif.actor_id}`}
+                                    alt=""
+                                    fill
+                                    sizes="36px"
+                                    className="object-cover"
+                                  />
+                                ) : (
+                                  <Bell className="h-4 w-4 text-white/30" />
+                                )}
+                              </div>
+                              {/* type icon pip */}
+                            </div>
+
+                            {/* Text content */}
+                            <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <span className={`text-[13px] truncate leading-tight ${isUnread ? 'font-semibold text-[#F2F1ED]' : 'font-medium text-[#F2F1ED]/75'}`}>
+                                  {typeLabel}
+                                </span>
+                                {relativeTime && (
+                                  <span className="text-[11px] text-[#8B8B8F] whitespace-nowrap shrink-0">{relativeTime}</span>
+                                )}
+                              </div>
+                              <span className="text-[12px] text-[#8B8B8F] line-clamp-2 leading-relaxed">
+                                {parsed.message || notif.message}
+                              </span>
+                            </div>
+
+                            {/* Unread dot */}
+                            {isUnread && (
+                              <div className="shrink-0 mt-2">
+                                <div className="h-1.5 w-1.5 rounded-full bg-[#ebdbce] shadow-[0_0_6px_rgba(224,168,54,0.6)]" />
+                              </div>
+                            )}
+                          </Link>
                         </DropdownMenuItem>
                       );
                     })}
@@ -128,9 +184,9 @@ export function TopBar() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Link href="/wallet" className="hidden rounded-md p-2 text-white/60 hover:bg-white/5 hover:text-white sm:inline-flex">
+          {/* <Link href="/wallet" className="hidden rounded-md p-2 text-white/60 hover:bg-white/5 hover:text-white sm:inline-flex">
             <Wallet className="h-[18px] w-[18px]" />
-          </Link>
+          </Link> */}
           {/* <Link
             href={"/profile"}
             className="ml-1 h-8 w-8 rounded-full ring-1 ring-white/10 hover:ring-white/30 overflow-hidden shrink-0 flex items-center justify-center bg-indigo-500/80 text-[10px] font-bold text-white"

@@ -4,18 +4,18 @@ import React, { useState, useEffect } from "react";
 import { Loader2, User, MoreVertical, Shield, UserMinus, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetchCommunity } from "@/lib/api";
-import { 
-    DropdownMenu, 
-    DropdownMenuContent, 
-    DropdownMenuItem, 
-    DropdownMenuTrigger, 
-    DropdownMenuSub, 
-    DropdownMenuSubTrigger, 
-    DropdownMenuSubContent, 
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    DropdownMenuSub,
+    DropdownMenuSubTrigger,
+    DropdownMenuSubContent,
     DropdownMenuPortal,
     DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
-import Image from "next/image";
+import ImageWithFallback from "@/components/ImageWithFallback";
 import { useCommunityStore } from "@/store/communityStore";
 
 export function Members({ community }) {
@@ -29,7 +29,7 @@ export function Members({ community }) {
         removeMember,
         updateMemberRole
     } = useCommunityStore();
-    
+
     const [filter, setFilter] = useState("all");
 
     const currentUserRole = community?.role || 'member';
@@ -69,9 +69,9 @@ export function Members({ community }) {
             const res = await apiFetchCommunity(`/community/${community.id}/members/role`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    member_user_id: memberUserId, 
-                    role: newRole 
+                body: JSON.stringify({
+                    member_user_id: memberUserId,
+                    role: newRole
                 })
             });
             if (res.ok) {
@@ -142,11 +142,11 @@ export function Members({ community }) {
         <div className="mt-8 space-y-6">
             <div>
                 <h3 className="text-lg font-semibold px-1 mb-4">Community Members ({community.member_count || members.length})</h3>
-                
+
                 {(isCurrentUserOwner || isCurrentUserModerator) && (
                     <div className="flex items-center gap-2 overflow-x-auto pb-3 h-14 px-2 scrollbar-none">
                         {['all', 'moderators', 'members', 'pending'].map(f => (
-                            <button 
+                            <button
                                 key={f}
                                 onClick={() => setFilter(f)}
                                 className={`px-4 py-1.5 text-xs font-bold tracking-wide rounded-full capitalize whitespace-nowrap transition-all outline-none focus:ring-2 focus:ring-primary/50 ${filter === f ? 'bg-primary text-primary-foreground shadow-sm scale-[1.02]' : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'}`}
@@ -162,7 +162,7 @@ export function Members({ community }) {
                 {displayedMembers.map((member) => {
                     const isTargetOwner = member.role === 'owner';
                     const isTargetModerator = member.role === 'moderator' || member.role === 'admin';
-                    
+
                     // Guard Clauses for Management Capabilities
                     let canManage = false;
                     if (isCurrentUserOwner && !isTargetOwner) {
@@ -173,19 +173,24 @@ export function Members({ community }) {
 
                     return (
                         <div key={member.user_id} className="flex items-center p-4 border border-border rounded-2xl  bg-card gap-4 shadow-sm hover:border-primary/20 transition-colors">
-                            <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center shrink-0">
-                                <Image src={member.avatar_url} alt={member.username} width={48} height={48} className="rounded-full" />
-                                {/* <User className="text-muted-foreground w-6 h-6" /> */}
+                            <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center shrink-0 overflow-hidden">
+                                <ImageWithFallback
+                                    src={`https://pub-b4125e9bb502433a832d463d7a6f5ac9.r2.dev/profiles/${member.memberUserId}`}
+                                    fallbackSrc="/fallback-avatar.svg"
+                                    alt={member.username}
+                                    width={48}
+                                    height={48}
+                                    className="rounded-full object-cover"
+                                />
                             </div>
                             <div className="flex-1 min-w-0">
                                 <p className="font-semibold text-foreground truncate text-sm">
                                     {member.username}
                                 </p>
                                 <div className="flex items-center gap-2 mt-1">
-                                    <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md ${
-                                        member.role === 'owner' ? 'bg-primary text-primary-foreground' : 
-                                        (member.role === 'moderator' || member.role === 'admin') ? 'bg-blue-500/10 text-blue-500' : 'bg-muted text-muted-foreground'
-                                    }`}>
+                                    <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md ${member.role === 'owner' ? 'bg-primary text-primary-foreground' :
+                                            (member.role === 'moderator' || member.role === 'admin') ? 'bg-blue-500/10 text-blue-500' : 'bg-muted text-muted-foreground'
+                                        }`}>
                                         {member.role}
                                     </span>
                                     {member.state === 'pending' && (
@@ -195,7 +200,7 @@ export function Members({ community }) {
                                     )}
                                 </div>
                             </div>
-                            
+
                             {canManage && (
                                 <div className="shrink-0 relative">
                                     <DropdownMenu>
@@ -205,7 +210,7 @@ export function Members({ community }) {
                                         <DropdownMenuContent align="end" className="w-56 border-border rounded-2xl shadow-lg">
                                             {member.state === 'pending' && (
                                                 <>
-                                                    <DropdownMenuItem 
+                                                    <DropdownMenuItem
                                                         className="text-green-600 focus:bg-green-500/10 focus:text-green-700 font-medium cursor-pointer py-2.5 rounded-2xl"
                                                         onClick={() => handleAcceptRequest(member.user_id)}
                                                     >
@@ -240,8 +245,8 @@ export function Members({ community }) {
                                                     <DropdownMenuSeparator className="bg-border" />
                                                 </>
                                             )}
-                                            
-                                            <DropdownMenuItem 
+
+                                            <DropdownMenuItem
                                                 className="text-red-500 focus:bg-red-500/10 focus:text-red-600 font-medium cursor-pointer py-2.5 rounded-lg"
                                                 onClick={() => handleRemoveMember(member.user_id)}
                                             >
@@ -259,7 +264,7 @@ export function Members({ community }) {
 
             {nextCursor && (
                 <div className="flex justify-center pt-6">
-                    <button 
+                    <button
                         onClick={handleLoadMore}
                         disabled={isLoadingMore}
                         className="px-6 py-2.5 bg-muted hover:bg-muted/80 text-foreground text-sm font-medium rounded-xl transition-colors flex items-center gap-2 disabled:opacity-50"

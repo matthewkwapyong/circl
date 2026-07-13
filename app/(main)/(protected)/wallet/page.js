@@ -2,7 +2,7 @@ import { getWallet, getTransactions, getWithdrawals } from "./actions";
 import WithdrawalModal from "./withdrawal-modal";
 import Link from "next/link";
 import { ArrowUpRight, ArrowDownLeft, Plus, ArrowUpFromLine, Clock } from "lucide-react";
-
+import { Card,CardContent } from "@/components/ui/card";
 export const metadata = {
     title: "Wallet Dashboard",
 };

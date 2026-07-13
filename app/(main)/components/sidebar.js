@@ -61,7 +61,7 @@ export function AppSidebar() {
 		>
 			<div className={`flex flex-col h-full overflow-hidden ${ismobile ? "p-3" : ""}`}>
 				<nav className="flex flex-col gap-0.5 shrink-0">
-					{item("/", "Home", <Home className="h-4 w-4" />)}
+					{item("/home", "Home", <Home className="h-4 w-4" />)}
 					{item("/explore", "Explore", <Compass className="h-4 w-4" />)}
 					{item("/notifications", "Notifications", <Bell className="h-4 w-4" />)}
 					{item("/wallet", "Wallet", <Wallet className="h-4 w-4" />)}

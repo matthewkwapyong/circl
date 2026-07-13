@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { apiFetchCommunity } from "@/lib/api";
-import Image from "next/image";
+import ImageWithFallback from "@/components/ImageWithFallback";
 export function CommunityCuratorsWidget({ community }) {
     const [curators, setCurators] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -54,7 +54,7 @@ export function CommunityCuratorsWidget({ community }) {
                 {curators.map((curator) => (
                     <div key={curator.user_id} className="flex items-center gap-3 group cursor-pointer hover:bg-white/5 p-1 -m-1 rounded-lg transition-colors">
                         <div className="w-8 h-8 rounded-full bg-[#111111] border border-[#111111]  overflow-hidden flex items-center justify-center text-[10px] text-white/80 font-bold uppercase shrink-0">
-                            <Image src={curator.avatar_url} alt={curator.username} width={24} height={24} className="rounded-full" />
+                            <ImageWithFallback src={curator.avatar_url} fallbackSrc="/fallback-avatar.svg" alt={curator.username} width={24} height={24} className="rounded-full object-cover" />
                         </div>
                         <span className="text-[13px] font-medium text-white/80 group-hover:text-white transition-colors truncate">
                             {curator.username}

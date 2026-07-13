@@ -54,14 +54,15 @@ export async function DELETE() {
 		},
 	});
 	cookieStore.delete("access_token");
-
-	cookieStore.set("refresh_token", "", {
-		httpOnly: true,
-		secure: process.env.NODE_ENV === "production",
-		sameSite: "strict",
-		path: "/refresh", // only ever sent to this one endpoint
-		maxAge: 60 * 60 * 24 * 7, // 7 days
-	});
+	cookieStore.delete("refresh_token");
+	
+	// cookieStore.set("refresh_token", "", {
+	// 	httpOnly: true,
+	// 	secure: process.env.NODE_ENV === "production",
+	// 	sameSite: "strict",
+	// 	path: "/refresh", // only ever sent to this one endpoint
+	// 	maxAge: 60 * 60 * 24 * 7, // 7 days
+	// });
 
 	const response = new Response(null, { status: 200 });
 	return response;

@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, Globe, Users, ArrowLeft, Image as ImageIcon, MessageSquare, Loader2, MoreVertical, LogOut, FileText, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { CommunitySettings } from "../components/CommunitySettings";
@@ -31,12 +31,12 @@ import {
 
 export default function CommunityClientProfile({ initialCommunity, isMember }) {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
     const hydrateCommunity = useCommunityStore(state => state.hydrateCommunity);
     const storeCommunity = useCommunityStore(state => state.community);
 
-    useEffect(() => {
-        if (initialCommunity) hydrateCommunity(initialCommunity);
-    }, [initialCommunity, hydrateCommunity]);
+
 
     const community = storeCommunity || initialCommunity;
     const posts = useCommunityStore(state => state.posts);
@@ -168,9 +168,63 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
             setIsLeaving(false);
         }
     };
+    useEffect(() => {
+        const reference = searchParams.get("reference") || searchParams.get("trxref");
+        if (!reference) return;
+
+        let pollCount = 0;
+        const maxPolls = 10;
+        setIsVerifyingPayment(true);
+
+        const pollPaymentStatus = async () => {
+            try {
+                const res = await apiFetchSubscription(`/subscription/payment/verify/${reference}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.status === "paid") {
+                        toast.success("Payment verified!", {
+                            description: "Your subscription is now active."
+                        });
+                        setIsVerifyingPayment(false);
+                        router.replace(`/c/${community.id}`);
+                        router.refresh();
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error("Error verifying payment status:", err);
+            }
+
+            pollCount += 1;
+            if (pollCount < maxPolls) {
+                setTimeout(pollPaymentStatus, 2000);
+            } else {
+                toast.error("Verification Timeout", {
+                    description: "We are still processing your payment. Please refresh the page in a few moments."
+                });
+                setIsVerifyingPayment(false);
+                router.replace(`/c/${community.id}`);
+            }
+        };
+
+        pollPaymentStatus();
+    }, [searchParams, router, community?.id]);
+
+    useEffect(() => {
+        if (initialCommunity) hydrateCommunity(initialCommunity);
+    }, [initialCommunity, hydrateCommunity]);
 
     return (
         <div className="w-full min-h-screen bg-background">
+            {isVerifyingPayment && (
+                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-center p-6">
+                    <Loader2 className="h-10 w-10 text-white animate-spin mb-4" />
+                    <h3 className="text-xl font-bold text-white mb-2">Verifying Payment</h3>
+                    <p className="text-sm text-zinc-400 max-w-xs">
+                        We are verifying your transaction with the payment gateway. Please do not close or refresh this page.
+                    </p>
+                </div>
+            )}
             {/* Banner Section */}
             <div className="relative h-56 w-full sm:h-72 bg-[#1f1f1f] overflow-hidden group">
                 {community?.banner_url ? (
@@ -325,10 +379,10 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                             {activeTab === "members" && <div className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-white"></div>}
                         </button>
                     )}
-                    <button onClick={() => setActiveTab("about")} className={`pb-3 font-medium text-[13px] transition select-none whitespace-nowrap relative ${activeTab === "about" ? "text-white" : "text-white/40 hover:text-white/70"}`}>
+                    {/* <button onClick={() => setActiveTab("about")} className={`pb-3 font-medium text-[13px] transition select-none whitespace-nowrap relative ${activeTab === "about" ? "text-white" : "text-white/40 hover:text-white/70"}`}>
                         About
                         {activeTab === "about" && <div className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-white"></div>}
-                    </button>
+                    </button> */}
                     {isOwner && (
                         <button onClick={() => setActiveTab("settings")} className={`pb-3 font-medium text-[13px] transition select-none whitespace-nowrap relative ${activeTab === "settings" ? "text-white" : "text-white/40 hover:text-white/70"}`}>
                             Settings

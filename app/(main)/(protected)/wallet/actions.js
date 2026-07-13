@@ -110,3 +110,22 @@ export async function requestWithdrawal(data) {
 
     return await response.json();
 }
+
+export async function getBanks() {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("access_token");
+
+    const response = await internalFetch(`${process.env.NEXT_PUBLIC_WALLET_API_URL}/wallet/banks`, {
+        method: "GET",
+        headers: {
+            "Authorization": `Bearer ${token?.value}`,
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch banks");
+    }
+
+    return await response.json();
+}
+
