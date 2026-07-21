@@ -10,11 +10,14 @@ import { WsProvider } from "../components/ws-provider";
 
 export default async function ProtectedRoute({ children }) {
 	const session = await verifySession();
+	if (!session?.authenticated) {
+		redirect("/login");
+	}
 	if (!session.user.email_verified) {
-		return redirect("/verify-email")
+		return redirect("/verify-email");
 	}
 	if (session.user.username == null) {
-		redirect("/complete-profile")
+		redirect("/complete-profile");
 	}
 	return (
 		<SidebarProvider

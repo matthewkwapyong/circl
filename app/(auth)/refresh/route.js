@@ -6,7 +6,7 @@ export async function GET(req) {
 	const cookieStore = await cookies();
 	const refresh_token = cookieStore.get("refresh_token")?.value;
 	const redirectTo = req.nextUrl.searchParams.get("redirect") || "/home";
-	
+
 	if (!refresh_token) {
 		return redirect("/login");
 	}
@@ -55,7 +55,7 @@ export async function DELETE() {
 	});
 	cookieStore.delete("access_token");
 	cookieStore.delete("refresh_token");
-	
+
 	// cookieStore.set("refresh_token", "", {
 	// 	httpOnly: true,
 	// 	secure: process.env.NODE_ENV === "production",

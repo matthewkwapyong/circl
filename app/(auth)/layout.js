@@ -7,9 +7,7 @@ export default async function RootLayout({ children }) {
   // 	redirect("/home")
   // }
   const session = await verifySession();
-  if (!session.authenticated) {
-    redirect("/login");
-  } else if (session.user.email_verified) {
+  if (session.authenticated && session.user.email_verified) {
     redirect("/home")
   }
 
