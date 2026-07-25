@@ -51,15 +51,24 @@ export function TopBar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 px-4 sm:px-6">
-        <div className="md:hidden flex items-center">
-          <SidebarTrigger />
+      {user?.status === "suspended" && (
+        <div className="bg-rose-500/15 border-b border-rose-500/20 px-4 py-2 text-center text-xs font-semibold text-rose-300 flex items-center justify-center gap-2">
+          <span>⚠️ Your account is currently suspended. You are in read-only mode (creating posts, comments, and joining communities are disabled).</span>
         </div>
-        <Link href="/" className="flex items-center gap-2">
-          <span className="font-serif text-[19px] tracking-tight text-white">Circl</span>
-        </Link>
+      )}
+      <div className="flex h-14 w-full items-center justify-between gap-4 px-4 sm:px-6">
+        {/* Left Section: Logo & Mobile Trigger */}
+        <div className="flex items-center gap-3">
+          <div className="md:hidden flex items-center">
+            <SidebarTrigger />
+          </div>
+          <Link href="/" className="flex items-center gap-2">
+            <span className="font-serif text-[24px] font-bold tracking-tight text-white">Circl</span>
+          </Link>
+        </div>
 
-        <div className="relative ml-4 hidden max-w-md flex-1 md:block">
+        {/* Middle Section: Search Bar */}
+        <div className="relative hidden w-full max-w-md md:block">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
           <input
             placeholder="Search communities, people, posts…"
@@ -67,7 +76,8 @@ export function TopBar() {
           />
         </div>
 
-        <div className="ml-auto flex items-center gap-1">
+        {/* Right Section: Notifications */}
+        <div className="flex items-center gap-1">
           {/* <Link href="/explore" className="hidden rounded-md px-3 py-1.5 text-sm text-white/60 hover:bg-white/5 hover:text-white md:inline-flex">
             Explore
           </Link> */}

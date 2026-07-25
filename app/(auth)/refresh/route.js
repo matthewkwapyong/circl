@@ -34,7 +34,7 @@ export async function GET(req) {
 		httpOnly: true,
 		secure: process.env.NODE_ENV === "production",
 		sameSite: "strict",
-		path: "/refresh", // only ever sent to this one endpoint
+		path: "/",
 		maxAge: 60 * 60 * 24 * 7, // 7 days
 	});
 

@@ -351,6 +351,19 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
                         {community.description || "Welcome to the community."}
                     </p>
 
+                    {community.tags && community.tags.length > 0 && (
+                        <div className="mt-3.5 flex flex-wrap gap-2">
+                            {community.tags.map((tag) => (
+                                <span
+                                    key={tag}
+                                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/5 text-[#F2F1ED]/95 border border-white/10"
+                                >
+                                    #{tag}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+
                     <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-white/60">
                         <span className="inline-flex items-center gap-1.5">
                             <Users size={14} />

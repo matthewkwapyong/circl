@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import { fetchComments, createComment ,deleteComment} from "@/lib/api";
 import { CommentInput } from "./CommentInput";
 import { CommentItem } from "./CommentItem";
@@ -117,18 +117,23 @@ export function CommentSection({ communitySlug, postId, initialCommentCount }) {
                 ))}
             </div>
 
-            <div className="flex justify-center">
-
+            <div className="flex justify-center mt-6">
                 {nextCursor && (
                     <button
                         onClick={() => loadComments(nextCursor)}
                         disabled={isLoading}
-                        className="w-50 py-4 text-sm font-semibold text-[#8B8B8F] hover:text-[#F9F3E9] transition-all bg-transparent rounded-xl mt-4 border border-[rgba(255,255,255,0.06)] hover:bg-[rgba(255,255,255,0.02)] shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
+                        className="px-8 py-4 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2 select-none"
                     >
-                        {isLoading ? "Loading..." : "Load more comments"}
+                        {isLoading ? (
+                            <>
+                                <Loader2 size={14} className="animate-spin" />
+                                Loading comments...
+                            </>
+                        ) : (
+                            "Load more comments"
+                        )}
                     </button>
                 )}
-
             </div>
             {/* Pagination Action */}
 

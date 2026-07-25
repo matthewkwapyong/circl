@@ -204,7 +204,7 @@ export default function Home() {
                 </div>
 
                 {/* Right Column (Sidebar Widgets - Desktop only) */}
-                <div className="hidden lg:flex flex-col gap-6 sticky top-18 pt-0">
+                <div className="hidden lg:flex flex-col gap-6 sticky top-25 pt-0">
                     
                     {/* Suggested Communities Card */}
                     <div className="bg-[#18181B] rounded-2xl p-5 flex flex-col gap-4">

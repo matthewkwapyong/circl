@@ -15,7 +15,7 @@ const TypeCard = ({ id, icon: Icon, title, desc, selected, onClick }) => (
     <button
         type="button"
         onClick={onClick}
-        className={`flex flex-col items-start p-4 border rounded-xl transition-all text-left ${
+        className={`flex flex-col items-start p-4 border rounded-2xl transition-all text-left ${
             selected 
             ? "border-primary bg-primary/5 ring-1 ring-primary" 
             : "border-border hover:border-primary/50 bg-card hover:bg-muted/50 text-foreground"
@@ -55,6 +55,23 @@ const MobileToggleRow = ({ title, checked, onChange }) => (
     </div>
 );
 
+const ALLOWED_TAGS = [
+    "Financing",
+    "Lifestyle",
+    "Community",
+    "Wellness",
+    "Travel",
+    "Creativity",
+    "Growth",
+    "Technology",
+    "Education",
+    "Gaming",
+    "Sports",
+    "Entertainment",
+    "Food",
+    "Business"
+];
+
 export default function CreateCommunity() {
 	const router = useRouter();
 
@@ -64,6 +81,19 @@ export default function CreateCommunity() {
 	const [description, setDescription] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const [slugError, setSlugError] = useState("");
+	const [selectedTags, setSelectedTags] = useState([]);
+
+	const toggleTag = (tag) => {
+		if (selectedTags.includes(tag)) {
+			setSelectedTags(selectedTags.filter(t => t !== tag));
+		} else {
+			if (selectedTags.length < 5) {
+				setSelectedTags([...selectedTags, tag]);
+			} else {
+				toast.warning("Maximum of 5 tags allowed");
+			}
+		}
+	};
 
     // Files (Images)
     const [avatarFile, setAvatarFile] = useState(null);
@@ -164,6 +194,7 @@ export default function CreateCommunity() {
             formData.append("allow_posts", allowPosts.toString());
             formData.append("allow_comments", allowComments.toString());
             formData.append("require_approval", requireApproval.toString());
+            formData.append("tags", selectedTags.join(","));
 
             if (avatarFile) formData.append("avatar", avatarFile);
             if (bannerFile) formData.append("banner", bannerFile);
@@ -216,7 +247,7 @@ export default function CreateCommunity() {
                                         <label className="text-sm font-medium text-foreground">Community Banner</label>
                                         <div 
                                             onClick={() => bannerInputRef.current?.click()}
-                                            className="relative h-32 w-full rounded-xl border-2 border-dashed border-border bg-muted/30 overflow-hidden cursor-pointer hover:bg-muted/50 transition flex flex-col items-center justify-center group"
+                                            className="relative h-32 w-full rounded-2xl border-2 border-dashed border-border bg-muted/30 overflow-hidden cursor-pointer hover:bg-muted/50 transition flex flex-col items-center justify-center group"
                                         >
                                             {isCompressingBanner ? (
                                                 <div className="flex flex-col items-center text-muted-foreground">
@@ -331,6 +362,31 @@ export default function CreateCommunity() {
                                             placeholder="Tell potential members what your community is all about..."
                                         />
                                     </div>
+
+                                    {/* Tags Section */}
+                                    <div className="flex flex-col gap-1">
+                                        <label className="text-sm font-medium text-foreground ">Tags</label>
+                                        <p className="text-xs text-muted-foreground -mt-2">Select up to 5 tags that describe your community.</p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {ALLOWED_TAGS.map((tag) => {
+                                                const isSelected = selectedTags.includes(tag);
+                                                return (
+                                                    <button
+                                                        key={tag}
+                                                        type="button"
+                                                        onClick={() => toggleTag(tag)}
+                                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer select-none ${
+                                                            isSelected
+                                                                ? "bg-primary text-primary-foreground border-primary"
+                                                                : "bg-background text-foreground/75 border-border hover:border-primary/50"
+                                                        }`}
+                                                    >
+                                                        {tag}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -372,16 +428,16 @@ export default function CreateCommunity() {
                             <div className="space-y-4 mb-24">
                                 <h3 className="text-lg font-semibold text-foreground border-b border-border pb-2">Features</h3>
                                 <div className="space-y-3">
-                                    <label className="flex items-center justify-between p-3 border border-border rounded-lg bg-card cursor-pointer hover:bg-muted/10 transition">
+                                    <label className="flex items-center justify-between p-3 border border-border rounded-2xl bg-card cursor-pointer hover:bg-muted/10 transition">
                                         <div className="flex items-center gap-3"><FileText className="text-muted-foreground" size={20} /><div><div className="font-medium text-sm text-foreground">Allow Posts</div><div className="text-xs text-muted-foreground">Members can create rich text posts</div></div></div>
                                         <input type="checkbox" checked={allowPosts} onChange={() => setAllowPosts(!allowPosts)} className="h-5 w-5 rounded border-input text-primary focus:ring-primary accent-primary" />
                                     </label>
-                                    <label className="flex items-center justify-between p-3 border border-border rounded-lg bg-card cursor-pointer hover:bg-muted/10 transition">
+                                    <label className="flex items-center justify-between p-3 border border-border rounded-2xl bg-card cursor-pointer hover:bg-muted/10 transition">
                                         <div className="flex items-center gap-3"><MessageSquare className="text-muted-foreground" size={20} /><div><div className="font-medium text-sm text-foreground">Allow Comments</div><div className="text-xs text-muted-foreground">Members can comment on posts</div></div></div>
                                         <input type="checkbox" checked={allowComments} onChange={() => setAllowComments(!allowComments)} className="h-5 w-5 rounded border-input text-primary focus:ring-primary accent-primary" />
                                     </label>
                                     {communityType === "public" && (
-                                        <label className="flex items-center justify-between p-3 border border-border rounded-lg bg-card cursor-pointer hover:bg-muted/10 transition">
+                                        <label className="flex items-center justify-between p-3 border border-border rounded-2xl bg-card cursor-pointer hover:bg-muted/10 transition">
                                             <div className="flex items-center gap-3"><ShieldCheck className="text-muted-foreground" size={20} /><div><div className="font-medium text-sm text-foreground">Require Approval</div><div className="text-xs text-muted-foreground">Admins must approve new members</div></div></div>
                                             <input type="checkbox" checked={requireApproval} onChange={() => setRequireApproval(!requireApproval)} className="h-5 w-5 rounded border-input text-primary focus:ring-primary accent-primary" />
                                         </label>
@@ -392,7 +448,7 @@ export default function CreateCommunity() {
                     </div>
 
                     {/* Right Column: Live Preview Desktop */}
-                    <div className="col-span-12 lg:col-span-5 relative">
+                    <div className="col-span-12 lg:col-span-5 relative mb-20">
                         <div className="sticky top-8 space-y-4">
                             <h3 className="text-lg font-semibold text-foreground border-b border-border pb-2">Preview</h3>
                             <div className="w-full bg-card rounded-2xl border border-border overflow-hidden shadow-lg transition-all duration-300 relative group">
@@ -413,6 +469,15 @@ export default function CreateCommunity() {
                                         <h2 className="text-xl font-bold text-foreground leading-tight tracking-tight break-words">{name || "Community Name"}</h2>
                                         <p className="text-sm text-muted-foreground mt-1 lowercase">c/{slug || "slug"}</p>
                                     </div>
+                                    {selectedTags.length > 0 && (
+                                        <div className="mt-3 flex flex-wrap gap-1.5 justify-start">
+                                            {selectedTags.map(tag => (
+                                                <span key={tag} className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-primary/10 text-primary border border-primary/20">
+                                                    #{tag}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
                                     <p className="mt-4 text-sm text-foreground/80 leading-relaxed min-h-[3rem] line-clamp-4">{description || "A brief description of your community will appear here. Tell users what to expect."}</p>
                                 </div>
                             </div>
@@ -516,6 +581,31 @@ export default function CreateCommunity() {
                         />
                         <div className="absolute bottom-2 right-4 text-[12px] text-muted-foreground/80 font-medium">
                             {description.length} / 500
+                        </div>
+                    </div>
+
+                    {/* Tags Selection Mobile */}
+                    <div className="space-y-2 pt-2">
+                        <label className="text-[12px] font-bold text-muted-foreground tracking-wider uppercase block pb-2">Tags</label>
+                        <p className="text-xs text-muted-foreground -mt-2">Select up to 5 tags for your community.</p>
+                        <div className="flex flex-wrap gap-2">
+                            {ALLOWED_TAGS.map((tag) => {
+                                const isSelected = selectedTags.includes(tag);
+                                return (
+                                    <button
+                                        key={tag}
+                                        type="button"
+                                        onClick={() => toggleTag(tag)}
+                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                                            isSelected
+                                                ? "bg-primary text-primary-foreground border-primary"
+                                                : "bg-card text-foreground/75 border-border active:bg-muted"
+                                        }`}
+                                    >
+                                        {tag}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
                 </div>

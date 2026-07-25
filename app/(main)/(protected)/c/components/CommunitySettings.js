@@ -19,6 +19,23 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
+const ALLOWED_TAGS = [
+    "Financing",
+    "Lifestyle",
+    "Community",
+    "Wellness",
+    "Travel",
+    "Creativity",
+    "Growth",
+    "Technology",
+    "Education",
+    "Gaming",
+    "Sports",
+    "Entertainment",
+    "Food",
+    "Business"
+];
+
 export function CommunitySettings({ community }) {
     const router = useRouter();
 
@@ -26,6 +43,19 @@ export function CommunitySettings({ community }) {
     const [name, setName] = useState(community.name || "");
     const [slug, setSlug] = useState(community.slug || "");
     const [description, setDescription] = useState(community.description || "");
+    const [selectedTags, setSelectedTags] = useState(community.tags || []);
+
+    const toggleTag = (tag) => {
+        if (selectedTags.includes(tag)) {
+            setSelectedTags(selectedTags.filter(t => t !== tag));
+        } else {
+            if (selectedTags.length < 5) {
+                setSelectedTags([...selectedTags, tag]);
+            } else {
+                alert("Maximum of 5 tags allowed");
+            }
+        }
+    };
     
     // Toggles
     const [isPrivate, setIsPrivate] = useState(community.is_private || false);
@@ -111,6 +141,7 @@ export function CommunitySettings({ community }) {
 
             if (avatarFile) formData.append("avatar", avatarFile);
             if (bannerFile) formData.append("banner", bannerFile);
+            formData.append("tags", selectedTags.join(","));
 
             const res = await apiFetchCommunity(`/community/${community.id}`, {
                 method: "PATCH",
@@ -272,6 +303,31 @@ export function CommunitySettings({ community }) {
                             placeholder="Describe what your community is all about..."
                             maxLength={500}
                         />
+                    </div>
+
+                    {/* Tags Section */}
+                    <div className="space-y-4 pt-4 border-t border-border">
+                        <label className="text-sm font-medium text-foreground">Tags</label>
+                        <p className="text-xs text-muted-foreground -mt-3">Select up to 5 tags that describe your community.</p>
+                        <div className="flex flex-wrap gap-2">
+                            {ALLOWED_TAGS.map((tag) => {
+                                const isSelected = selectedTags.includes(tag);
+                                return (
+                                    <button
+                                        key={tag}
+                                        type="button"
+                                        onClick={() => toggleTag(tag)}
+                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer select-none ${
+                                            isSelected
+                                                ? "bg-primary text-primary-foreground border-primary"
+                                                : "bg-background text-foreground/75 border-border hover:border-primary/50"
+                                        }`}
+                                    >
+                                        {tag}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 </div>
             </div>

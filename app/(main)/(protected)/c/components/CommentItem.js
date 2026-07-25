@@ -10,7 +10,8 @@ import {
 	Reply,
 	Trash2,
 	ChevronDown,
-	Heart
+	Heart,
+	Loader2
 } from "lucide-react";
 import { useSessionStore } from "@/app/store/session";
 import {
@@ -315,9 +316,16 @@ export function CommentItem({
 								<button
 									onClick={() => loadReplies(nextCursor)}
 									disabled={isLoadingReplies}
-									className="text-xs font-semibold text-white/40 hover:text-white transition-colors py-2 px-4 w-fit"
+									className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white rounded-full text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2 select-none w-fit my-2"
 								>
-									{isLoadingReplies ? "Loading..." : "Load more replies"}
+									{isLoadingReplies ? (
+										<>
+											<Loader2 size={12} className="animate-spin" />
+											Loading replies...
+										</>
+									) : (
+										"Load more replies"
+									)}
 								</button>
 							)}
 						</div>

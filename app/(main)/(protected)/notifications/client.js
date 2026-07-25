@@ -280,13 +280,22 @@ export default function NotificationsClient() {
                 )}
 
                 {nextCursor && (
-                    <button
-                        onClick={() => loadNotifications(nextCursor)}
-                        disabled={isLoadingMore}
-                        className="w-full py-5 text-xs tracking-widest font-bold uppercase text-[#8a8174] hover:text-[#d4c8b8] transition-colors bg-transparent rounded-none mt-8 border border-white/5 hover:bg-white/[0.02]"
-                    >
-                        {isLoadingMore ? "Loading..." : "Load older notifications"}
-                    </button>
+                    <div className="flex justify-center mt-10">
+                        <button
+                            onClick={() => loadNotifications(nextCursor)}
+                            disabled={isLoadingMore}
+                            className="px-8 py-4.5 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2 select-none"
+                        >
+                            {isLoadingMore ? (
+                                <>
+                                    <Loader2 size={14} className="animate-spin" />
+                                    Loading older notifications...
+                                </>
+                            ) : (
+                                "Load older notifications"
+                            )}
+                        </button>
+                    </div>
                 )}
 
             </div>

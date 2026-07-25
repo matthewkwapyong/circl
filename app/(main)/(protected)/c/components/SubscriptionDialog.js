@@ -61,7 +61,7 @@ export function SubscriptionDialog({
                     <AlertDialogDescription className="text-zinc-400">
                         This community requires an active subscription to join. 
                         {subscriptionPlan && (
-                            <div className="mt-4 p-4 rounded-lg bg-white/5 border border-white/10 text-white">
+                            <div className="mt-4 p-4 rounded-2xl bg-white/5 border border-white/10 text-white">
                                 <h4 className="font-semibold text-lg">{subscriptionPlan.name}</h4>
                                 <div className="mt-2 text-2xl font-bold">
                                     {subscriptionPlan.currency === "NGN" ? "₦" : subscriptionPlan.currency === "USD" ? "$" : subscriptionPlan.currency}

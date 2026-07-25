@@ -8,6 +8,7 @@ export async function Login(prevState, formData) {
 	const cookieStore = await cookies();
 	let redir = false;
 	try {
+		console.log("jhello")
 		const body = {
 			email,
 			password,
@@ -31,14 +32,14 @@ export async function Login(prevState, formData) {
 			secure: process.env.NODE_ENV === "production",
 			sameSite: "strict",
 			path: "/", // Next.js server can read this anywhere
-			maxAge: 60 * 1, // 15 min
+			maxAge: 60 * 15, // 15 min
 		});
 
 		cookieStore.set("refresh_token", refresh_token, {
 			httpOnly: true,
 			secure: process.env.NODE_ENV === "production",
 			sameSite: "strict",
-			path: "/refresh", // only ever sent to this one endpoint
+			path: "/",
 			maxAge: 60 * 60 * 24 * 7, // 7 days
 		});
 		redir = true;
