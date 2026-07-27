@@ -55,7 +55,6 @@ export default function PasswordResetPage({ token }) {
             }
             return data
         } catch (error) {
-            // console.log(error)
         }
     }
 

@@ -27,7 +27,6 @@ export default function SignupPage() {
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
-		// console.log("Signup:", { firstname, lastname, email, username, password });
 		setLoading(true);
 		try {
 			const body = {

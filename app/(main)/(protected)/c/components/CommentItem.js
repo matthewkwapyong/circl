@@ -31,6 +31,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useUserCommunitiesStore } from "@/store/userCommunitiesStore";
+import { checkSuspendedUser } from "@/lib/auth-guard";
 
 export function CommentItem({
 	comment,
@@ -57,6 +58,7 @@ export function CommentItem({
 	const isAdmin = userCommunity?.role === "owner" || userCommunity?.role === "moderator";
 	const isAuthor = authUser?.id === comment.author_id;
 	const handleVote = async (action) => {
+		if (checkSuspendedUser(authUser)) return;
 		if (voting) return;
 		const prevLikes = likes;
 
@@ -140,6 +142,7 @@ export function CommentItem({
 	};
 
 	const handleReplySubmit = async (body) => {
+		if (checkSuspendedUser(authUser)) return;
 		try {
 			const res = await createComment(communitySlug, postId, {
 				body,
@@ -200,7 +203,7 @@ export function CommentItem({
 						{(isAuthor || isAdmin) && !comment.is_deleted && (
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
-									<button className="text-white/40 hover:text-white transition-colors p-1 ml-auto">
+									<button id={`comment-menu-trigger-${comment.id}`} className="text-white/40 hover:text-white transition-colors p-1 ml-auto">
 										<MoreHorizontal size={16} />
 									</button>
 								</DropdownMenuTrigger>

@@ -241,7 +241,7 @@ export default function SinglePostClient({ communityId, postId }) {
 						{(isAuthor || isAdmin) && (
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
-									<button className="text-white/30 hover:text-white transition-colors p-2 -my-2 -mr-2 rounded-lg hover:bg-white/5">
+									<button id={`single-post-menu-trigger-${post.id}`} className="text-white/30 hover:text-white transition-colors p-2 -my-2 -mr-2 rounded-lg hover:bg-white/5">
 										<MoreHorizontal size={20} />
 									</button>
 								</DropdownMenuTrigger>

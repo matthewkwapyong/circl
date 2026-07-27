@@ -136,7 +136,8 @@ export default function NotificationsClient() {
         </div>
     );
 
-    const renderNotificationItem = (notification) => {
+    const renderNotificationItem = (notification, idx) => {
+        const itemKey = notification.id || notification.event_id || `notif-${idx}`;
         const isUnread = !notification.is_read;
         let d = new Date();
         try {
@@ -168,11 +169,9 @@ export default function NotificationsClient() {
         } catch (e) { }
 
         return (
-            <>
-
+            <React.Fragment key={itemKey}>
                 <Link
                     href={getNotificationLink(notification)}
-                    key={notification.id}
                     onClick={() => {
                         if (isUnread) handleMarkAsRead(notification.id);
                     }}
@@ -215,7 +214,7 @@ export default function NotificationsClient() {
                     )}
                 </Link>
                 <Separator />
-            </>
+            </React.Fragment>
         );
     };
 

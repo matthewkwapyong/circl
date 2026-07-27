@@ -6,8 +6,6 @@ import { cookies } from "next/headers";
 export async function getWallet() {
     const cookieStore = await cookies();
     const token = cookieStore.get("access_token");
-    console.log(token)
-    console.log(process.env.NEXT_PUBLIC_WALLET_API_URL)
     const response = await internalFetch(`${process.env.NEXT_PUBLIC_WALLET_API_URL}/wallet`, {
         method: "GET",
         headers: {

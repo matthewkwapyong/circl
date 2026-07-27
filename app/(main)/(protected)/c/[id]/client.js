@@ -10,6 +10,7 @@ import { PostCard } from "../components/PostCard";
 import { CommunityCuratorsWidget } from "../components/CommunityCuratorsWidget";
 import { SubscriptionDialog } from "../components/SubscriptionDialog";
 import { apiFetchCommunity, apiFetchSubscription } from "@/lib/api";
+import { checkSuspendedUser } from "@/lib/auth-guard";
 import { toast } from "sonner";
 import { useCommunityStore } from "@/store/communityStore";
 import {
@@ -28,6 +29,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useSessionStore } from "@/app/store/session";
 
 export default function CommunityClientProfile({ initialCommunity, isMember }) {
     const router = useRouter();
@@ -65,8 +67,10 @@ export default function CommunityClientProfile({ initialCommunity, isMember }) {
     const [subscriptionPlan, setSubscriptionPlan] = useState(null);
 
     const isOwner = community?.role === "owner";
+    const user = useSessionStore((state) => state.user);
 
     const handleJoin = async () => {
+        if (checkSuspendedUser(user)) return;
         setIsJoining(true);
         try {
             if (community.is_paid) {

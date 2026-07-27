@@ -9,6 +9,8 @@ import {
     ShieldCheck, MessageCircle, MessageSquare, FileText, ArrowLeft, X, Loader2
 } from "lucide-react";
 import { toast } from "sonner";
+import { checkSuspendedUser } from "@/lib/auth-guard";
+import { useSessionStore } from "@/app/store/session";
 
 // Card Type Selection Component (Desktop)
 const TypeCard = ({ id, icon: Icon, title, desc, selected, onClick }) => (
@@ -171,6 +173,7 @@ export default function CreateCommunity() {
 
 	const handleSubmit = async (e) => {
 		e?.preventDefault?.();
+		if (checkSuspendedUser(user)) return;
         setSlugError("");
 
         if (!name.trim()) return;

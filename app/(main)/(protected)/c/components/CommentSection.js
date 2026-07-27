@@ -17,6 +17,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { checkSuspendedUser } from "@/lib/auth-guard";
+import { useSessionStore } from "@/app/store/session";
 
 export function CommentSection({ communitySlug, postId, initialCommentCount }) {
     const [comments, setComments] = useState([]);
@@ -53,7 +55,10 @@ export function CommentSection({ communitySlug, postId, initialCommentCount }) {
         }
     }, [communitySlug, postId]);
 
+    const user = useSessionStore((state) => state.user);
+
     const handleCreateComment = async (body) => {
+        if (checkSuspendedUser(user)) return;
         try {
             const res = await createComment(communitySlug, postId, { body });
             if (res.ok) {

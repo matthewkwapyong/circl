@@ -10,7 +10,6 @@ import { WsProvider } from "../components/ws-provider";
 
 export default async function ProtectedRoute({ children }) {
 	const session = await verifySession();
-	console.log(session)
 	if (!session?.authenticated) {
 		redirect("/login");
 	}

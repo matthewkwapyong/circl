@@ -28,7 +28,6 @@ export function WsProvider({ children }) {
 				const res = await apiFetchNotification("/ws-token");
 				if (!res.ok) throw new Error("Failed to get WS token");
 
-				console.log("connecting")
 				const { ws_token } = await res.json();
 				if (!isMounted) return;
 
@@ -39,23 +38,18 @@ export function WsProvider({ children }) {
 				const wsUrl = `${apiUrl.replace("http", "ws")}/ws?token=${ws_token}`;
 
 				// 3. Connect WebSocket
-				console.log("connecting")
 				const ws = new WebSocket(wsUrl);
 				wsRef.current = ws;
-				console.log("connecting")
 
 				ws.onopen = () => {
-					console.log("WebSocket connection established");
 					retryCount = 0;
 				};
 
 				ws.onmessage = (event) => {
-					console.log("received a message", event)
 					try {
 						const data = JSON.parse(event.data);
 
 						const newNotification = parseV2Notification(data);
-						console.log(newNotification)
 						if (newNotification.id == authUser.id) {
 							return;
 						}

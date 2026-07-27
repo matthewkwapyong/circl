@@ -203,7 +203,7 @@ export default function ProfileClient() {
                 <label className="text-[14px] font-medium text-white block">Avatar</label>
                 <div className="flex items-center gap-6">
                     <Avatar className="h-24 w-24 ring-1 ring-white/10">
-                        <AvatarImage src={previewImage || displayPicUrl || ""} alt={profile.username || "Profile"} className="object-cover" />
+                        <AvatarImage src={previewImage || displayPicUrl || undefined} alt={profile.username || "Profile"} className="object-cover" />
                         <AvatarFallback className="text-3xl bg-[#1c1c1c] text-white">
                             {profile.firstname?.charAt(0) || profile.email?.charAt(0).toUpperCase()}
                         </AvatarFallback>

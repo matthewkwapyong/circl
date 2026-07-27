@@ -30,7 +30,7 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
 			<body
 				className={` ${inter.variable} ${newsReader.variable} ${notoSerif.variable} antialiased bg-background text-foreground`}
 			>

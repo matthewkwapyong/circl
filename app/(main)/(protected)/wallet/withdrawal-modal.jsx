@@ -3,6 +3,8 @@
 import { useState,useEffect } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { checkSuspendedUser } from "@/lib/auth-guard";
+import { useSessionStore } from "@/app/store/session";
 import {
     Dialog,
     DialogContent,
@@ -87,7 +89,8 @@ export default function WithdrawalModal({ availableBalance, children }) {
     };
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
+        const user = useSessionStore.getState().user;
+        if (checkSuspendedUser(user)) return;
 
         const numAmount = parseFloat(amount);
         if (numAmount <= 0 || numAmount > availableBalance) {

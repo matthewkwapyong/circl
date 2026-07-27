@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 
 export default async function AdminLayout({ children }) {
     const session = await verifySession();
-    console.log(session)
     if (!session?.authenticated) {
         redirect("/login");
     }

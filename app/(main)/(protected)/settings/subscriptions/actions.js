@@ -31,7 +31,6 @@ export async function cancelSubscription(subscriptionId) {
             "Authorization": `Bearer ${token?.value}`,
         },
     });
-    console.log(response)    
     if (!response.ok) {
         throw new Error("Failed to cancel subscription");
     }

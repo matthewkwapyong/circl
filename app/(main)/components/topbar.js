@@ -1,11 +1,12 @@
 "use client";
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
-import { Bell, Search, Heart, MessageSquare, UserPlus, Megaphone, Info } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Bell, Search, Heart, MessageSquare, UserPlus, Megaphone, Info, Loader2, X } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getTypeTitle, parseV2Notification, getNotificationLink } from '@/lib/notification-v2';
+import { searchCommunitiesAndPosts } from '@/lib/api';
 import { useNotificationStore } from '@/store/notificationStore';
 import { useSessionStore } from "@/app/store/session";
 import {
@@ -39,8 +40,49 @@ function NavLink({ href, currentPath, children }) {
 
 export function TopBar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { unreadCount, fetchUnreadCount, fetchRecentNotifications, notifications, hydrated } = useNotificationStore();
   const user = useSessionStore((state) => state.user);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState({ communities: [], posts: [] });
+  const [isSearching, setIsSearching] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const searchRef = useRef(null);
+
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setSearchResults({ communities: [], posts: [] });
+      setIsSearchOpen(false);
+      return;
+    }
+
+    setIsSearching(true);
+    setIsSearchOpen(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const data = await searchCommunitiesAndPosts(searchQuery);
+        setSearchResults(data);
+      } catch (err) {
+        console.error("Search failed:", err);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        setIsSearchOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (!hydrated) {
@@ -68,12 +110,134 @@ export function TopBar() {
         </div>
 
         {/* Middle Section: Search Bar */}
-        <div className="relative hidden w-full max-w-md md:block">
+        <div ref={searchRef} className="relative hidden w-full max-w-md md:block">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
           <input
-            placeholder="Search communities, people, posts…"
-            className="h-9 w-full rounded-md border border-white/10 bg-white/5 pl-9 pr-3 text-sm text-white placeholder:text-white/50 focus:border-white/20 focus:outline-none"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={() => {
+              if (searchQuery.trim()) setIsSearchOpen(true);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && searchQuery.trim()) {
+                setIsSearchOpen(false);
+                router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+              }
+            }}
+            placeholder="Search communities and posts…"
+            className="h-9 w-full rounded-md border border-white/10 bg-white/5 pl-9 pr-8 text-sm text-white placeholder:text-white/50 focus:border-white/20 focus:outline-none"
           />
+          {searchQuery && (
+            <button
+              onClick={() => {
+                setSearchQuery("");
+                setIsSearchOpen(false);
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors"
+            >
+              <X size={14} />
+            </button>
+          )}
+
+          {/* Search Dropdown Popover */}
+          {isSearchOpen && (
+            <div className="absolute top-full left-0 right-0 mt-2 bg-[#141416] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50 animate-in fade-in-50 duration-150">
+              {isSearching ? (
+                <div className="flex items-center justify-center p-6 text-white/40 text-xs gap-2">
+                  <Loader2 size={16} className="animate-spin text-white/60" />
+                  <span>Searching...</span>
+                </div>
+              ) : searchResults.communities.length === 0 && searchResults.posts.length === 0 ? (
+                <div className="p-6 text-center text-xs text-white/40 font-medium">
+                  No matching communities or posts found for "{searchQuery}"
+                </div>
+              ) : (
+                <div className="max-h-[380px] overflow-y-auto divide-y divide-white/5 p-2">
+                  {/* Communities Section */}
+                  {searchResults.communities.length > 0 && (
+                    <div className="pb-2">
+                      <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8a8174]">
+                        Communities
+                      </div>
+                      <div className="flex flex-col gap-1 mt-1">
+                        {searchResults.communities.map((comm) => (
+                          <Link
+                            key={comm.id}
+                            href={`/c/${comm.slug}`}
+                            onClick={() => setIsSearchOpen(false)}
+                            className="flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition-colors group"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              {comm.avatar_url ? (
+                                <img
+                                  src={comm.avatar_url}
+                                  alt=""
+                                  className="w-7 h-7 rounded-full object-cover border border-white/10 shrink-0"
+                                />
+                              ) : (
+                                <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-white shrink-0">
+                                  {comm.name.substring(0, 2).toUpperCase()}
+                                </div>
+                              )}
+                              <div className="flex flex-col min-w-0">
+                                <span className="text-xs font-semibold text-white group-hover:text-[#F9F3E9] truncate">
+                                  {comm.name}
+                                </span>
+                                <span className="text-[10px] text-white/40 truncate">
+                                  c/{comm.slug}
+                                </span>
+                              </div>
+                            </div>
+                            <span className="text-[10px] text-white/40 shrink-0 font-medium ml-2">
+                              {comm.member_count} members
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Posts Section */}
+                  {searchResults.posts.length > 0 && (
+                    <div className="pt-2">
+                      <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8a8174]">
+                        Posts
+                      </div>
+                      <div className="flex flex-col gap-1 mt-1">
+                        {searchResults.posts.map((post) => (
+                          <Link
+                            key={post.id}
+                            href={`/c/${post.community_slug || post.community_id}/p/${post.id}`}
+                            onClick={() => setIsSearchOpen(false)}
+                            className="flex flex-col gap-0.5 p-2 rounded-xl hover:bg-white/5 transition-colors group"
+                          >
+                            <div className="flex items-center gap-1.5 text-[10px] text-[#8a8174]">
+                              <span className="font-semibold text-white/60">c/{post.community_slug || "community"}</span>
+                            </div>
+                            <span className="text-xs font-medium text-white/90 group-hover:text-white line-clamp-1">
+                              {post.title || post.body}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {searchQuery.trim() && (
+                <div className="p-2 border-t border-white/5 bg-[#111113]">
+                  <Link
+                    href={`/search?q=${encodeURIComponent(searchQuery.trim())}`}
+                    onClick={() => setIsSearchOpen(false)}
+                    className="block text-center py-2 text-xs font-semibold text-white/70 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
+                  >
+                    View all results for "{searchQuery}" →
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Right Section: Notifications */}
@@ -85,7 +249,7 @@ export function TopBar() {
           {/* Notifications Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="relative rounded-xl p-2 text-[#8B8B8F] hover:bg-white/5 hover:text-[#F2F1ED] transition-colors focus:outline-none">
+              <button id="topbar-notifications-trigger" className="relative rounded-xl p-2 text-[#8B8B8F] hover:bg-white/5 hover:text-[#F2F1ED] transition-colors focus:outline-none">
                 <Bell className="h-[18px] w-[18px]" strokeWidth={2.5} />
                 {unreadCount > 0 && (
                   <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ebdbce] shadow-[0_0_8px_rgba(224,168,54,0.6)] border border-[#111111]" />

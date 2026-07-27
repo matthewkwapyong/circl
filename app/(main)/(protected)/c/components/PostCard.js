@@ -50,6 +50,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Edit2, Trash2 } from "lucide-react";
 import { UserHoverCard } from "./UserHoverCard";
+import { checkSuspendedUser } from "@/lib/auth-guard";
 
 export function PostCard({ post, in_community = true }) {
 	const router = useRouter();
@@ -93,6 +94,7 @@ export function PostCard({ post, in_community = true }) {
 	};
 	const toggle_post_vote = async (e, action) => {
 		e.stopPropagation();
+		if (checkSuspendedUser(user)) return;
 		if (voting) return;
 
 		// Save previous state for rollback
@@ -158,20 +160,24 @@ export function PostCard({ post, in_community = true }) {
 		<div className="flex  overflow-hidden  border-b border-[rgba(255,255,255,0.06)] transition-colors p-3 pr-4">
 			{/* Right Column: Content Payload Pipeline */}
 			<div
-				onClick={() => router.push(`/c/${post.slug}/p/${post.id}`)}
+				onClick={() => {
+					const commSlug = post.slug || post.community_slug || userCommunity?.community_slug || post.community_id;
+					router.push(`/c/${commSlug}/p/${post.id}`);
+				}}
 				className="flex-1 flex flex-col pt-1 min-w-0 pb-1 cursor-pointer"
 			>
 				{/* Community Badge if outside community feed */}
-				{!in_community && userCommunity && (
+				{!in_community && (post.community_name || post.community_slug || userCommunity) && (
 					<div className="flex mb-1.5">
 						<span 
 							onClick={(e) => {
 								e.stopPropagation();
-								router.push(`/c/${userCommunity.community_slug}`);
+								const commSlug = post.community_slug || post.slug || userCommunity?.community_slug || post.community_id;
+								router.push(`/c/${commSlug}`);
 							}}
 							className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/5 border border-white/10 text-[#F9F3E9] hover:bg-white/10 hover:border-white/20 transition-all select-none cursor-pointer"
 						>
-							c/{userCommunity.community_name}
+							c/{post.community_name || userCommunity?.community_name || post.community_slug || "community"}
 						</span>
 					</div>
 				)}
@@ -208,6 +214,7 @@ export function PostCard({ post, in_community = true }) {
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
 									<button
+										id={`post-menu-trigger-${post.id}`}
 										className="text-white/40 hover:text-white transition-colors p-1"
 										onClick={(e) => e.stopPropagation()}
 									>

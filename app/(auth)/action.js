@@ -8,7 +8,6 @@ export async function Login(prevState, formData) {
 	const cookieStore = await cookies();
 	let redir = false;
 	try {
-		console.log("jhello")
 		const body = {
 			email,
 			password,
