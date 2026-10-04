@@ -19,6 +19,7 @@ export async function GET(request, { params }) {
 	const response = await internalFetch(
 		`${process.env.BACKEND_URL}/auth/oauth/${provider}/callback?${contructed_query}`,
 	);
+	console.log(response)
 	if (!response.ok) {
 		return redirect("/login");
 	}
