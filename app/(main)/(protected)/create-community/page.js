@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Compressor from "compressorjs";
 import { apiFetchCommunity } from "@/lib/api";
-import { 
-    Camera, Image as ImageIcon, Globe, Lock, CreditCard, 
+import { useSessionStore } from "@/app/store/session";
+
+import {
+    Camera, Image as ImageIcon, Globe, Lock, CreditCard,
     ShieldCheck, MessageCircle, MessageSquare, FileText, ArrowLeft, X, Loader2
 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,8 +20,8 @@ const TypeCard = ({ id, icon: Icon, title, desc, selected, onClick }) => (
         type="button"
         onClick={onClick}
         className={`flex flex-col items-start p-4 border rounded-2xl transition-all text-left ${
-            selected 
-            ? "border-primary bg-primary/5 ring-1 ring-primary" 
+            selected
+            ? "border-primary bg-primary/5 ring-1 ring-primary"
             : "border-border hover:border-primary/50 bg-card hover:bg-muted/50 text-foreground"
         }`}
     >
@@ -37,8 +39,8 @@ const MobileTypePill = ({ icon: Icon, title, selected, onClick }) => (
         onClick={onClick}
         type="button"
         className={`flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-full border transition-all snap-start ${
-            selected 
-            ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
+            selected
+            ? 'bg-primary text-primary-foreground border-primary shadow-sm'
             : 'bg-card text-foreground border-border active:bg-muted'
         }`}
     >
@@ -76,6 +78,7 @@ const ALLOWED_TAGS = [
 
 export default function CreateCommunity() {
 	const router = useRouter();
+    const user = useSessionStore((s) => s.user); // <--- Add this
 
 	// Form State
 	const [name, setName] = useState("");
@@ -101,14 +104,14 @@ export default function CreateCommunity() {
     const [avatarFile, setAvatarFile] = useState(null);
     const [avatarPreview, setAvatarPreview] = useState("");
     const [isCompressingAvatar, setIsCompressingAvatar] = useState(false);
-    
+
     const [bannerFile, setBannerFile] = useState(null);
     const [bannerPreview, setBannerPreview] = useState("");
     const [isCompressingBanner, setIsCompressingBanner] = useState(false);
 
     // Community Settings
     const [communityType, setCommunityType] = useState("public"); // "public", "private", "paid"
-    
+
     // Paid Settings
     const [price, setPrice] = useState("");
     const [currency, setCurrency] = useState("USD");
@@ -179,7 +182,7 @@ export default function CreateCommunity() {
         if (!name.trim()) return;
 
 		setIsLoading(true);
-		
+
 		try {
             const formData = new FormData();
             formData.append("name", name);
@@ -240,15 +243,15 @@ export default function CreateCommunity() {
                     {/* Left Column: Form Settings */}
                     <div className="lg:col-span-7 space-y-8">
                         <form id="createCommunityFormDesktop" onSubmit={handleSubmit} className="space-y-8">
-                            
+
                             {/* Images Section */}
                             <div className="space-y-4">
                                 <h3 className="text-lg font-semibold text-foreground border-b border-border pb-2">Brand Assets</h3>
-                                
+
                                 <div className="space-y-6">
                                     <div className="space-y-2">
                                         <label className="text-sm font-medium text-foreground">Community Banner</label>
-                                        <div 
+                                        <div
                                             onClick={() => bannerInputRef.current?.click()}
                                             className="relative h-32 w-full rounded-2xl border-2 border-dashed border-border bg-muted/30 overflow-hidden cursor-pointer hover:bg-muted/50 transition flex flex-col items-center justify-center group"
                                         >
@@ -276,7 +279,7 @@ export default function CreateCommunity() {
                                     <div className="space-y-2">
                                         <label className="text-sm font-medium text-foreground">Community Avatar</label>
                                         <div className="flex items-center gap-4">
-                                            <div 
+                                            <div
                                                 onClick={() => avatarInputRef.current?.click()}
                                                 className="relative h-20 w-20 rounded-full border-2 border-dashed border-border bg-muted/30 overflow-hidden cursor-pointer hover:bg-muted/50 flex-shrink-0 group"
                                             >
@@ -309,7 +312,7 @@ export default function CreateCommunity() {
                             {/* Core Info Section */}
                             <div className="space-y-4">
                                 <h3 className="text-lg font-semibold text-foreground border-b border-border pb-2">Details</h3>
-                                
+
                                 <div className="space-y-5">
                                     <div className="space-y-2">
                                         <div className="flex justify-between">
@@ -505,8 +508,8 @@ export default function CreateCommunity() {
                     <ArrowLeft size={24} />
                 </button>
                 <span className="font-semibold text-foreground text-[17px] tracking-tight truncate px-2">Create Community</span>
-                <button 
-                    onClick={handleSubmit} 
+                <button
+                    onClick={handleSubmit}
                     type="button"
                     disabled={!name.trim() || isLoading}
                     className="p-2 font-semibold text-primary disabled:opacity-40 transition-opacity min-w-[44px] min-h-[44px] text-[17px]"
@@ -619,7 +622,7 @@ export default function CreateCommunity() {
                 {/* Type Selection */}
                 <div className="mb-2">
                     <label className="text-[12px] font-bold text-muted-foreground tracking-wider uppercase mb-3 block px-5">Type</label>
-                    
+
                     <div className="flex overflow-x-auto snap-x hide-scrollbar gap-3 pb-4 -mx-5 px-5 lg:mx-0 w-[100vw]">
                         <div className="w-1 flex-shrink-0 snap-start" />{/* Spacer to give padding-left equivalent that scrolls */}
                         <MobileTypePill icon={Globe} title="Public" selected={communityType === "public"} onClick={() => setCommunityType("public")} />
@@ -634,19 +637,19 @@ export default function CreateCommunity() {
                                 <span className="text-[15px] font-medium text-foreground">Price</span>
                                 <div className="flex items-center gap-2">
                                     <span className="text-muted-foreground text-[15px]">$</span>
-                                    <input 
+                                    <input
                                         type="number" min="1" step="0.01" inputMode="decimal"
-                                        value={price} onChange={(e) => setPrice(e.target.value)} 
-                                        placeholder="9.99" 
-                                        className="w-[90px] bg-background border border-border rounded-lg px-3 py-2 text-[15px] outline-none focus:border-primary text-right" 
+                                        value={price} onChange={(e) => setPrice(e.target.value)}
+                                        placeholder="9.99"
+                                        className="w-[90px] bg-background border border-border rounded-lg px-3 py-2 text-[15px] outline-none focus:border-primary text-right"
                                     />
                                 </div>
                             </div>
                             <div className="w-full h-px bg-border/50"></div>
                             <div className="flex items-center justify-between">
                                 <span className="text-[15px] font-medium text-foreground">Interval</span>
-                                <select 
-                                    value={billingInterval} onChange={(e) => setBillingInterval(e.target.value)} 
+                                <select
+                                    value={billingInterval} onChange={(e) => setBillingInterval(e.target.value)}
                                     className="bg-transparent border-none text-[15px] font-medium text-primary outline-none focus:ring-0 text-right pr-0 min-h-[44px]"
                                     style={{ WebkitAppearance: 'none' }}
                                 >
