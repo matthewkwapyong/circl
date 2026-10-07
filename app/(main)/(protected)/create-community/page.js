@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Compressor from "compressorjs";
 import { apiFetchCommunity } from "@/lib/api";
-import { useSessionStore } from "@/app/store/session";
 
 import {
     Camera, Image as ImageIcon, Globe, Lock, CreditCard,
